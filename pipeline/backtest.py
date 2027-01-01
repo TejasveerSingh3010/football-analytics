@@ -1,5 +1,5 @@
-"""How good are the predictions? Every match since July 2024 is predicted from earlier matches only, with ratings refreshed each week.
-The settings come from an older private version of this model, so the matches here are a fair test only from 2025-26 on: that is what is saved."""
+"""How good are the predictions? Every match since July 2025 is predicted from earlier matches only, with ratings refreshed each week.
+The settings were chosen earlier, mostly on seasons before that."""
 import json
 import math
 import sys
