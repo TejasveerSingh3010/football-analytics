@@ -42,7 +42,7 @@ select{font:inherit;color:var(--ink);background:var(--up);border:1px solid var(-
 .lg{padding-top:30px}
 .lg h2{font-size:21px;font-weight:750;font-stretch:108%;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .lg h2 small{font-weight:500;font-stretch:100%;font-size:15px;color:var(--mid);margin-left:8px}
-.row{display:grid;grid-template-columns:76px minmax(0,1.15fr) minmax(0,1.3fr) auto;gap:4px 22px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.row{display:grid;grid-template-columns:76px minmax(0,1.15fr) minmax(0,1.3fr) 96px;gap:4px 22px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .row:hover .vs{color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .row time{font-weight:700;font-size:17px;white-space:nowrap}
 .vs{display:grid;gap:5px;font-weight:650;font-size:17px;line-height:1.2}
@@ -167,7 +167,7 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
  .lg{padding-top:18px}.lg h2,section h2{font-size:17px;font-stretch:100%}.lg h2{padding-bottom:6px}.lg h2 small{font-size:13px}section h2{margin-bottom:9px}section{padding-top:24px}section.feat{padding-top:0}
  .calls li{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:7px 0;font-size:15px;line-height:1.25}.calls b{font-size:16px}.calls small{font-size:13px}.lg .calls li:nth-child(n+4){display:none}
  .key{font-size:13px;margin-top:7px;line-height:1.4}.tools{gap:8px 12px;padding-top:10px}.tools label{display:none}select{min-height:40px;font-size:16px}.legend{gap:2px 12px}
- .row{grid-template-columns:60px minmax(0,1fr);padding:9px 0;gap:3px 8px}.row time{font-size:14px}.vs{font-size:15px;gap:3px}.vs i{font-size:13px}.vs .logo,.vs .kit{width:20px;height:20px}.row .hook{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .st:has(.skip){top:10px}
+ .row{grid-template-columns:66px minmax(0,1fr);padding:9px 0;gap:3px 8px}.row time{font-size:14px}.vs{font-size:15px;gap:3px}.vs i{font-size:13px}.vs .logo,.vs .kit{width:20px;height:20px}.row .hook{font-size:13px;line-height:1.35}.row .st:has(.skip){top:10px}
  .back{min-height:36px;font-size:14px}.feel{font-size:15px;gap:7px}.runs li{padding:7px 0;font-size:15px;line-height:1.3}
  .vote{gap:6px}.vote button{min-height:56px;font-size:14px;border-width:1px}.guess b{font-size:38px}.guess .logo{width:34px;height:34px}.split3{margin-top:10px;height:10px}.three{font-size:13px}
  .xi{padding:14px 12px;margin-top:24px}.xi h2{font-size:17px;font-stretch:100%;margin-bottom:4px}.xi .st,.xi p{font-size:13px}.ln{padding:6px 0}.ln li .kit{width:24px;height:24px}.pitch{gap:16px}.pitch h3{font-size:15px}
@@ -175,3 +175,10 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
  footer{padding-block:30px 28px;font-size:13px}
 }
 .half b{white-space:nowrap;text-wrap:nowrap}
+
+/* small alignments */
+.ln li{align-content:start}.row .st{justify-self:end}.tm{line-height:1.2}
+.mid time{font-size:clamp(18px,2.3vw,27px)}
+@media(min-width:861px){.bar{gap:0}.bar button{flex:1 0 auto;padding-inline:9px}}
+@media(max-width:860px){.row .st:not(:has(.skip)){grid-column:1;grid-row:2;justify-self:start;align-self:start;gap:5px;white-space:nowrap}.row .hook{grid-row:2}.row:has(em) .vs{padding-right:0}}
+@media(max-width:600px){.mid time{font-size:14px}.row .st:not(:has(.skip)) svg{width:13px;height:13px;margin-left:-3px}}

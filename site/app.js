@@ -110,7 +110,7 @@ function status(m) {
   if (now > ko) return ['live', 'Under way'];
   return ['pending', 'Line-ups pending'];
 }
-const chip = (m, short) => { const [c, t] = status(m), quiet = short && (c === 'pending' || c === 'out'); return `<span class="st ${c}" ${quiet ? `title="${t}"` : ''}>${c ? sign(c) : ''}<span class="${quiet ? 'skip' : ''}">${esc(t)}</span></span>`; };
+const chip = (m, short) => { const [c, t] = status(m), quiet = short && (c === 'pending' || c === 'out'); const brief = !short ? t : c === 'live' ? t.replace(/^Live, /, '').replace('Under way', 'Live') : t; return `<span class="st ${c}" ${quiet ? `title="${t}"` : ''}>${c ? sign(c) : ''}<span class="${quiet ? 'skip' : ''}">${esc(brief)}</span></span>`; };
 const key = '<p class="legend"><span class="st pending">' + sign('pending') + 'Line-ups pending</span><span class="st out">' + sign('out') + 'Line-ups out</span><span class="st live">' + sign('live') + 'Live</span></p>';
 const score = m => live[m.id] && live[m.id].state !== 'pre' ? live[m.id].score : null;
 
@@ -161,7 +161,7 @@ function home() {
 }
 function row(m) {
   const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${logo(t, c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
-  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m).replace('league games', 'games')}</p>${chip(m, true)}</a>`;
+  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m).replace('league games', 'games').replace(/ (of|in) their last /, ' $1 last ')}</p>${chip(m, true)}</a>`;
 }
 
 /* ---------- match page */
@@ -180,7 +180,7 @@ function compare(m, [hc, ac]) {
 }
 function halves(m, cs) {
   const big = Math.max(...[m.h, m.a].flatMap(t => T[t].halves || [0]), 1), cell = (t, c, i) => { const n = T[t].halves[i]; return `<td style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><span style="height:14px;width:${n / big * 72}%;background:${fill(c)};box-shadow:inset 0 0 0 1px #ffffff40"></span>${n}</div></td>`; };
-  return `<table><thead><tr><th></th><th style="width:38%">First half</th><th style="text-align:left;width:38%">Second half</th></tr></thead><tbody>${[m.h, m.a].map((t, j) => [['scored', 0], ['conceded', 2]].map(([w, i]) => `<tr><td style="color:inherit">${esc(T[t].short)} ${w}</td>${cell(t, cs[j], i)}${cell(t, cs[j], i + 1)}</tr>`).join('')).join('')}</tbody></table>`;
+  return `<table><thead><tr><th></th><th style="width:38%">First half</th><th style="text-align:left;width:38%">Second half</th></tr></thead><tbody>${[m.h, m.a].map((t, j) => [['scored', 0], ['conceded', 2]].map(([w, i]) => `<tr><td style="color:inherit"><span class="tm">${logo(t, cs[j], 20)}<span><span class="skip">${esc(T[t].short)} </span>${w[0].toUpperCase() + w.slice(1)}</span></span></td>${cell(t, cs[j], i)}${cell(t, cs[j], i + 1)}</tr>`).join('')).join('')}</tbody></table>`;
 }
 function tableOf(m) {
   const L = D.leagues[m.lg], rows = L.table[sel.tab], at = rows.map((r, i) => r[0] === m.h || r[0] === m.a ? i : -1).filter(i => i >= 0);
