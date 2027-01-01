@@ -14,6 +14,12 @@ LEAGUES = {"eng.1": ("Premier League", "England"), "esp.1": ("La Liga", "Spain")
 EARLY = {"eng.1": 75}                         # minutes before kick-off when line-ups usually appear; 60 elsewhere
 DEDUCTIONS = {("eng.2", 2026, 376): 4}        # league, season, team: points taken off (Southampton)
 DAYS, MIN_GAMES = 8, 5
+# Clubs with the biggest followings, for the featured matches. A judgement call: change the numbers freely (10 = biggest in the world).
+FANS = {86: 10, 83: 10, 360: 10, 364: 9.5, 382: 9, 363: 9, 359: 9, 817: 9, 132: 8.5, 160: 8.5, 111: 8, 103: 8, 110: 8, 929: 7.5, 367: 7.5, 1068: 7, 124: 7,
+        114: 6, 104: 6, 2276: 6, 362: 5.5, 361: 5.5, 8346: 5.5, 176: 5, 1929: 5, 139: 5, 437: 5, 2250: 5, 256: 5, 257: 5, 112: 4.5, 371: 4.5, 368: 4.5, 357: 4.5,
+        131: 4.5, 167: 4, 174: 4, 148: 4, 142: 4, 133: 4, 125: 4, 243: 4, 93: 4, 244: 4, 352: 4, 105: 3.5, 109: 3.5, 380: 3.5, 393: 3.5, 331: 3, 94: 3, 89: 3, 127: 3,
+        376: 2.5, 398: 2, 102: 3, 166: 3, 2572: 3}
+BIG_LEAGUE = {"eng.1": 3, "esp.1": 2, "ita.1": 1.5, "ger.1": 1.5, "fra.1": 1, "ksa.1": .5, "eng.2": .5}
 STATS = {"gf": "hg ag", "ga": "ag hg", "sot": "sth sta", "pos": "ph pa", "cor": "ch ca", "yel": "yh ya"}
 
 # kind: (group, needed in a row, test on goals for / against, wording for a run, wording for "x of the last n")
@@ -240,7 +246,7 @@ def main(now=None):
     ms = load()
     teams = json.loads((ROOT / "data/teams.json").read_text(encoding="utf-8"))
     xis = json.loads((ROOT / "data/lineups.json").read_text(encoding="utf-8"))
-    name = {int(k): v["short"] or v["name"] for k, v in teams.items()}
+    name = {int(k): (v["short"] or v["name"]).strip() for k, v in teams.items()}
     log = defaultdict(list)
     for r in ms:
         if r["done"]:
@@ -280,7 +286,7 @@ def main(now=None):
         now_h, now_a = ([g for g in log[t] if g["r"]["season"] == season[lg] and g["r"]["league"] == lg] for t in (h, a))
         h2h = [g["r"] for g in log[h] if g["opp"] == a]
         out["matches"].append({"id": m["id"], "lg": lg, "t": m["date_utc"], "h": h, "a": a, "ph": c["pos"].get(h), "pa": c["pos"].get(a),
-                               "guess": guess.get(m["id"]), "calls": sure.get(m["id"], []), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
+                               "guess": guess.get(m["id"]), "calls": sure.get(m["id"], []), "big": FANS.get(h, 0) + FANS.get(a, 0) + BIG_LEAGUE.get(lg, 0), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
                                "runs": [{"team": x["team"], "text": x["text"], "n": x["n"], "hits": x["hits"]} for x in runs],
                                "h2h": [[r["date_utc"], r["league"], r["home_id"], r["away_id"], int(r["hg"]), int(r["ag"])] for r in reversed(h2h)]})
         for t in (h, a):

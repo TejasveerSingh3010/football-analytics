@@ -40,15 +40,15 @@ function voting(m, cs) {
   if (!open) {                 /* kicked off: the result of the vote, nothing to press */
     const L = live[m.id], w = L && L.state === 'post' ? (L.score[0] > L.score[1] ? 0 : L.score[0] === L.score[1] ? 1 : 2) : null;
     const you = mine == null ? '' : ` You picked ${mine === 1 ? 'a draw' : esc(names[mine])}${w == null ? '' : w === mine ? ', and you were right' : ''}.`;
-    return `<h2>How fans voted</h2>${n ? `<ul class="result">${names.map((x, i) => `<li style="--c:${cols[i]};--w:${pc[i]}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span><b>${pc[i]}%</b><i></i></li>`).join('')}</ul>` : ''}<p class="key">${n ? `${many}.` : t ? 'Nobody voted on this match.' : POLL && !pollDown[m.id] ? 'Loading the votes…' : 'The votes can’t be loaded right now.'}${you}</p>`;
+    return `<h2>How fans voted</h2>${n ? `<ul class="result">${names.map((x, i) => `<li style="--c:${cols[i]};--w:${pc[i]}%"><span>${i === 1 ? '' : logo(i ? m.a : m.h, cs[i / 2])}${esc(x)}</span><b>${pc[i]}%</b><i></i></li>`).join('')}</ul>` : ''}<p class="key">${n ? `${many}.` : t ? 'Nobody voted on this match.' : POLL && !pollDown[m.id] ? 'Loading the votes…' : 'The votes can’t be loaded right now.'}${you}</p>`;
   }
   const say = voteMsg || (mine == null ? (n ? `${many} so far. Pick one to see how others voted.` : 'Pick one. You can change it until kick-off.') : show ? `${many}. You can change yours until kick-off.` : 'Your pick is saved on this device. You can change it until kick-off.');
-  return `<h2>Who will win?</h2><div class="vote" role="group" aria-label="Who will win?">${names.map((x, i) => `<button id="v-${i}" data-vote="${i}" aria-pressed="${mine === i}" style="--c:${cols[i]};--w:${pc ? pc[i] : 0}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span>${pc ? `<b>${pc[i]}%</b>` : ''}</button>`).join('')}</div><p class="key" aria-live="polite">${say}</p>`;
+  return `<h2>Who will win?</h2><div class="vote" role="group" aria-label="Who will win?">${names.map((x, i) => `<button id="v-${i}" data-vote="${i}" aria-pressed="${mine === i}" style="--c:${cols[i]};--w:${pc ? pc[i] : 0}%"><span>${i === 1 ? '' : logo(i ? m.a : m.h, cs[i / 2])}${esc(x)}</span>${pc ? `<b>${pc[i]}%</b>` : ''}</button>`).join('')}</div><p class="key" aria-live="polite">${say}</p>`;
 }
 function guess(m, cs) {
   const g = m.guess; if (!g) return '<section><h2>Our guess</h2><p class="key">Too few games this season to make one.</p></section>';
   const p = share(g.p), R = D.record, X = D.tested, other = g.top.filter(([a, b]) => a !== g.s[0] || b !== g.s[1]).slice(0, 2), pct = x => Math.round(x * 100);
-  return `<section><h2>Our guess</h2><div class="guess"><span>${kit(cs[0], 40)}${esc(T[m.h].short)}</span><b>${g.s.join('–')}</b><span>${kit(cs[1], 40)}${esc(T[m.a].short)}</span></div>
+  return `<section><h2>Our guess</h2><div class="guess"><span>${logo(m.h, cs[0], 44)}${esc(T[m.h].short)}</span><b>${g.s.join('–')}</b><span>${logo(m.a, cs[1], 44)}${esc(T[m.a].short)}</span></div>
   <div class="split3" aria-hidden="true"><i style="width:${p[0]}%;background:${fill(cs[0])}"></i><i style="width:${p[1]}%;background:#8a93a3"></i><i style="width:${p[2]}%;background:${fill(cs[1])}"></i></div>
   <p class="three"><span>${esc(T[m.h].short)} win <b>${p[0]}%</b></span><span>Draw <b>${p[1]}%</b></span><span>${esc(T[m.a].short)} win <b>${p[2]}%</b></span></p>
   <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. In ${X.matches.toLocaleString()} past matches it had the right result ${pct(X.result)}% of the time and the exact score ${pct(X.score)}%.${R.n ? ` Since launch: ${R.right} of ${R.n} results right, ${R.exact} exact ${R.exact === 1 ? 'score' : 'scores'}.` : ''}</p></section>`;
@@ -57,16 +57,16 @@ function guess(m, cs) {
 const words = ([k, s, n], h, a) => { const t = s == null ? '' : T[s ? a : h].short; return {nolose: `${t} to win or draw`, goals: s == null ? `${n} or more goals` : n === 1 ? `${t} to score` : `${t} to score ${n} or more`,
   corners: s == null ? `${n} or more corners` : `${t} to win ${n} or more corners`, target: s == null ? `${n} or more shots on target` : `${t} to have ${n} or more shots on target`,
   cards: s == null ? `${n} or more cards` : n === 1 ? `${t} to get a card` : `${t} to get ${n} or more cards`}[k]; };
-const shirts = (c, cs) => c[1] == null ? `<i class="two-kits">${kit(cs[0])}${kit(cs[1])}</i>` : kit(cs[c[1]]);
+const shirts = (c, cs, m) => c[1] == null ? `<i class="two-kits">${logo(m.h, cs[0], 22)}${logo(m.a, cs[1], 22)}</i>` : logo(c[1] ? m.a : m.h, cs[c[1]], 28);
 const callsNote = () => { const R = D.calls, X = D.tested; return `We show things we think are at least 82% likely. ${R.n ? `So far ${R.right} of ${R.n} came right.` : `In a test on ${X.matches.toLocaleString()} past matches, ${Math.round(X.calls_right * 100)}% came right.`}`; };
-const likely = (m, cs) => m.calls.length ? `<section><h2>Likely to happen</h2><ul class="calls">${m.calls.map(c => `<li>${shirts(c, cs)}<span>${esc(words(c, m.h, m.a))}</span><b>${Math.round(c[3] * 100)}%</b></li>`).join('')}</ul><p class="key">${callsNote()}</p></section>` : '';
+const likely = (m, cs) => m.calls.length ? `<section><h2>Likely to happen</h2><ul class="calls">${m.calls.map(c => `<li>${shirts(c, cs, m)}<span>${esc(words(c, m.h, m.a))}</span><b>${Math.round(c[3] * 100)}%</b></li>`).join('')}</ul><p class="key">${callsNote()}</p></section>` : '';
 function surest(all) {         /* the day's five surest, one per match and at most two of a kind */
   const kinds = {}, used = {}, out = [];
   for (const [m, c] of all.filter(m => Date.now() < +new Date(m.t)).flatMap(m => m.calls.map(c => [m, c])).sort((a, b) => b[1][3] - a[1][3])) {
     if (used[m.id] || (kinds[c[0]] || 0) > 1 || out.length > 4) continue;
     used[m.id] = 1; kinds[c[0]] = (kinds[c[0]] || 0) + 1; out.push([m, c]);
   }
-  return out.length ? `<div class="lg"><h2>Surest calls</h2><ul class="calls">${out.map(([m, c]) => { const cs = pair(m); return `<li>${shirts(c, cs)}<a href="#match-${m.id}">${esc(words(c, m.h, m.a))}<small>${esc(T[m.h].short)} v ${esc(T[m.a].short)}, ${time(m.t)}</small></a><b>${Math.round(c[3] * 100)}%</b></li>`; }).join('')}</ul><p class="key">${callsNote()}</p></div>` : '';
+  return out.length ? `<div class="lg"><h2>Surest calls</h2><ul class="calls">${out.map(([m, c]) => { const cs = pair(m); return `<li>${shirts(c, cs, m)}<a href="#match-${m.id}">${esc(words(c, m.h, m.a))}<small>${esc(T[m.h].short)} v ${esc(T[m.a].short)}, ${time(m.t)}</small></a><b>${Math.round(c[3] * 100)}%</b></li>`; }).join('')}</ul><p class="key">${callsNote()}</p></div>` : '';
 }
 const settled = () => D.calls.recent.length ? `<div class="lg"><h2>How our latest calls did</h2><ul class="done">${D.calls.recent.map(x => `<li><p>${esc(T[x.h].short)} <b>${x.s[0]}–${x.s[1]}</b> ${esc(T[x.a].short)} <small>${date(x.t)}</small></p><p>${x.calls.map(c => `<span class="${c[4] ? 'yes' : 'no'}"><b>${c[4] ? '✓' : '✗'}</b><span class="skip">${c[4] ? 'Right: ' : 'Wrong: '}</span>${esc(words(c, x.h, x.a))}</span>`).join('')}</p></li>`).join('')}</ul></div>` : '';
 function myRecord() {
@@ -86,6 +86,15 @@ const pair = m => {            /* away side changes shirt when the two look alik
 };
 const kit = (c, size = 24) => `<svg class="kit" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M14 4 4 9.500l3.500 9 4-1.500V36h17V17l4 1.500 3.500-9L26 4c-1.500 3-3.500 4.200-6 4.200S15.500 7 14 4z" fill="#${c[0]}" stroke="${size > 99 ? on(c[0]) : light(c[0]) < .05 ? '#8b93a3' : '#00000055'}" stroke-width="${size > 99 ? .7 : 1.2}" stroke-linejoin="round"/><path d="M14 4c1.500 3 3.500 4.200 6 4.200S24.500 7 26 4" fill="none" stroke="#${c[1]}" stroke-width="2.600"/><path d="m5.200 12.500 2.300 6 4-1.500M34.800 12.500l-2.300 6-4-1.500" fill="none" stroke="#${c[1]}" stroke-width="1.800"/></svg>`;
 
+/* club logos come from ESPN's image server; the version for dark pages first, then the normal one, then our shirt */
+const LOGOS = true, stage = {};
+const logo = (t, c, size = 24, big = false) => !LOGOS || (stage[t] || 0) > 1 ? kit(c, big ? 150 : size) : `<img class="logo" data-t="${t}" data-c="${c}" data-big="${big ? 1 : ''}" width="${size}" height="${size}" alt="" decoding="async" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/${big || stage[t] ? 500 : '500-dark'}/${t}.png&w=${size * 2}&h=${size * 2}">`;
+addEventListener('error', e => {
+  const i = e.target; if (!i.matches || !i.matches('img.logo')) return;
+  const t = i.dataset.t; stage[t] = i.dataset.big || i.src.includes('/500/') ? 2 : Math.max(1, stage[t] || 0);
+  i.outerHTML = logo(t, i.dataset.c.split(','), i.width, !!i.dataset.big);
+}, true);
+
 /* ---------- line-up status */
 const due = m => new Date(m.t) - D.leagues[m.lg].early * MIN;
 function status(m) {
@@ -104,45 +113,63 @@ const score = m => live[m.id] && live[m.id].state !== 'pre' ? live[m.id].score :
 /* ---------- front page */
 const hook = m => m.runs.length ? `<b>${esc(T[m.runs[0].team].short)}:</b> ${esc(m.runs[0].text)}` : esc(m.feel[1] || m.feel[0] || '');
 const ofDay = d => D.matches.filter(m => day(m.t) === d);
-function pick(ms) {            /* the meeting of the highest-placed teams that has not finished */
-  const open = ms.filter(m => Date.now() < +new Date(m.t) + 125 * MIN && m.ph && m.pa);
-  return (open.length ? open : ms).slice().sort((a, b) => (a.ph + a.pa) - (b.ph + b.pa))[0];
+function featured(ms) {        /* the day's four matches with the biggest fan followings, unfinished ones first */
+  const open = ms.filter(m => Date.now() < +new Date(m.t) + 125 * MIN);
+  return (open.length ? open : ms).slice().sort((a, b) => b.big - a.big || (a.ph + a.pa || 99) - (b.ph + b.pa || 99)).slice(0, 4);
 }
+const slide = {id: null, off: false, rest: 0};
+const track = () => document.getElementById('slides');
+const at = () => { const el = track(); return el ? Math.round(el.scrollLeft / el.clientWidth) : 0; };
+function goTo(i, smooth = true) { const el = track(); if (el) el.scrollTo({left: i * el.clientWidth, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'}); }
+function dots() {
+  const el = track(); if (!el) return; const i = at(); slide.id = el.children[i] && el.children[i].dataset.m;
+  document.querySelectorAll('[data-slide]').forEach((b, k) => b.setAttribute('aria-current', k === i));
+}
+const slider = (big) => `<section class="feat" aria-roledescription="carousel" aria-label="Featured matches"><div class="feat-top"><h2>Featured matches</h2>${big.length > 1 ? `<div>${big.map((m, i) => `<button id="sl-${i}" data-slide="${i}" aria-label="${esc(T[m.h].short)} v ${esc(T[m.a].short)}"></button>`).join('')}<button id="sl-stop" data-stop aria-label="${slide.off ? 'Start sliding' : 'Stop sliding'}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${slide.off ? 'M4 2l10 6-10 6z' : 'M3 2h4v12H3zM9 2h4v12H9z'}"/></svg></button></div>` : ''}</div>
+  <div id="slides" tabindex="-1">${big.map(m => `<div class="slide" data-m="${m.id}">${hero(m, true)}<div class="under"><p>${hook(m)}</p><span class="lgname">${esc(D.leagues[m.lg].name)}</span>${chip(m)}</div></div>`).join('')}</div></section>`;
+setInterval(() => {            /* move on every six seconds, unless someone is using it or it is out of sight */
+  const el = track(); if (!el || slide.off || document.hidden || Date.now() < slide.rest || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = el.parentElement, r = el.getBoundingClientRect(); if (r.bottom < 80 || box.matches(':hover') || box.contains(document.activeElement)) return;
+  goTo((at() + 1) % el.children.length);
+}, 6000);
+main.addEventListener('scroll', e => { if (e.target.id === 'slides') dots(); }, true);
+main.addEventListener('touchstart', e => { if (e.target.closest('#slides')) slide.rest = Date.now() + 15e3; }, {passive: true});
+addEventListener('resize', () => { const el = track(); if (el) goTo([...el.children].findIndex(x => x.dataset.m === slide.id), false); });
 function hero(m, link) {
   const [h, a] = pair(m), s = score(m), tag = link ? 'a' : 'div', th = n => n ? `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'} in the table` : '';
-  const half = (c, k, t, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b>${esc(t)}</b><span>${th(p)}</span></div>${kit(c, 200)}</div>`;
-  return `<${tag} class="hero" ${link ? `href="#match-${m.id}"` : ''}>${half(h, 'h', T[m.h].short, m.ph)}${half(a, 'a', T[m.a].short, m.pa)}<div class="mid"><time datetime="${m.t}">${s ? s.join('–') : time(m.t)}<small>${s ? esc(status(m)[1]) : date(m.t, {weekday: 'short', day: 'numeric', month: 'short'})}</small></time></div></${tag}>`;
+  const half = (c, k, id, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b>${esc(T[id].short)}</b><span>${th(p)}</span></div><i class="crest">${logo(id, c, 110, true)}</i></div>`;
+  return `<${tag} class="hero" ${link ? `href="#match-${m.id}"` : ''}>${half(h, 'h', m.h, m.ph)}${half(a, 'a', m.a, m.pa)}<div class="mid"><time datetime="${m.t}">${s ? s.join('–') : time(m.t)}<small>${s ? esc(status(m)[1]) : date(m.t, {weekday: 'short', day: 'numeric', month: 'short'})}</small></time></div></${tag}>`;
 }
 function home() {
   const days = [...new Set(D.matches.map(m => day(m.t)))];
   if (!days.length) { main.innerHTML = '<p class="wait">No league matches in the coming week. New fixtures appear here as soon as they are listed.</p>'; return; }
   const today = day(Date.now());
   if (!days.includes(sel.day)) sel.day = days.find(d => ofDay(d).some(m => Date.now() < +new Date(m.t) + 125 * MIN)) || days[days.length - 1];
-  const all = ofDay(sel.day), big = pick(all), lgs = Object.keys(D.leagues).filter(l => all.some(m => m.lg === l));
+  const all = ofDay(sel.day), big = featured(all), lgs = Object.keys(D.leagues).filter(l => all.some(m => m.lg === l));
   if (!lgs.includes(sel.lg)) sel.lg = '';
   const label = d => { const t = ofDay(d)[0].t; return d === today ? 'Today' : day(Date.now() + 864e5) === d ? 'Tomorrow' : new Date(t).toLocaleDateString([], {weekday: 'long'}); };
-  main.innerHTML = `<h1 class="skip">Football matches this week</h1>${hero(big, true)}
-  <div class="under"><p>${hook(big)}</p>${chip(big)}</div>
+  main.innerHTML = `<h1 class="skip">Football matches this week</h1>${slider(big)}
   <nav class="bar" aria-label="Day">${days.map(d => `<button id="d-${d}" data-day="${d}" aria-pressed="${d === sel.day}">${label(d)}<small>${date(ofDay(d)[0].t)}, ${ofDay(d).length} ${ofDay(d).length > 1 ? 'matches' : 'match'}</small></button>`).join('')}</nav>
   ${surest(all)}
   <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${myRecord()}</div>
   ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}${settled()}`;
+  goTo(Math.max(0, big.findIndex(m => String(m.id) === slide.id)), false); dots();
 }
 function row(m) {
-  const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${kit(c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
+  const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${logo(t, c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
   return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m)}</p>${chip(m)}</a>`;
 }
 
 /* ---------- match page */
 const NAMES = {gf: 'Goals scored', ga: 'Goals conceded', sot: 'Shots on target', pos: 'Possession', cor: 'Corners', yel: 'Yellow cards'};
 function formRow(t, c) {
-  return `<div><strong>${kit(c)}${esc(T[t].short)}</strong><ol>${T[t].form.map(([d, o, h, f, a]) => `<li class="g ${f > a ? 'w' : f < a ? 'l' : ''}" title="${esc(`${date(d)}, ${h ? 'home to' : 'away at'} ${T[o].name}: ${f}–${a}`)}">${f}–${a}<small>${esc(T[o].short.replace(/^(Al|AS|AC|FC|RB|St|C) /, '').slice(0, 3))}</small></li>`).join('')}</ol></div>`;
+  return `<div><strong>${logo(t, c)}${esc(T[t].short)}</strong><ol>${T[t].form.map(([d, o, h, f, a]) => `<li class="g ${f > a ? 'w' : f < a ? 'l' : ''}" title="${esc(`${date(d)}, ${h ? 'home to' : 'away at'} ${T[o].name}: ${f}–${a}`)}">${f}–${a}<small>${esc(T[o].short.replace(/^(Al|AS|AC|FC|RB|St|C) /, '').slice(0, 3))}</small></li>`).join('')}</ol></div>`;
 }
 function compare(m, [hc, ac]) {
   const v = sel.stat === 'venue', A = T[m.h].stats[v ? 'home' : 'all'], B = T[m.a].stats[v ? 'away' : 'all'], L = D.leagues[m.lg].avg, LA = L[v ? 'home' : 'all'], LB = L[v ? 'away' : 'all'];
   const f = (k, x) => x == null ? '–' : k === 'pos' ? Math.round(x) + '%' : x.toFixed(1);
   return `<div class="seg" role="group" aria-label="Which games">${[['venue', 'Home side at home, away side away'], ['all', 'All games']].map(([k, t]) => `<button id="s-${k}" data-stat="${k}" aria-pressed="${sel.stat === k}">${t}</button>`).join('')}</div>
-  <div class="names"><span>${kit(hc)}${esc(T[m.h].short)}</span><span>${esc(T[m.a].short)}${kit(ac)}</span></div>
+  <div class="names"><span>${logo(m.h, hc)}${esc(T[m.h].short)}</span><span>${esc(T[m.a].short)}${logo(m.a, ac)}</span></div>
   <ul class="cmp">${Object.keys(NAMES).map(k => { const top = Math.max(A[k] || 0, B[k] || 0, LA[k] || 0, LB[k] || 0) * 1.08 || 1, w = x => ((x || 0) / top * 100).toFixed(1) + '%';
     return `<li><h3>${NAMES[k]}</h3><b>${f(k, A[k])}</b><div class="tr"><span><i style="width:${w(A[k])};background:${fill(hc)}"></i><u style="right:${w(LA[k])}"></u></span><span><i style="width:${w(B[k])};background:${fill(ac)}"></i><u style="left:${w(LB[k])}"></u></span></div><b>${f(k, B[k])}</b></li>`; }).join('')}</ul>
   <p class="key">Average per league game this season (${A.n} and ${B.n} games). The white line is the league average.</p>`;
@@ -155,11 +182,11 @@ function tableOf(m) {
   const L = D.leagues[m.lg], rows = L.table[sel.tab], at = rows.map((r, i) => r[0] === m.h || r[0] === m.a ? i : -1).filter(i => i >= 0);
   const show = rows.map((r, i) => [r, i]).filter(([, i]) => sel.full || i < 1 || at.some(x => Math.abs(x - i) <= 1));
   return `<div class="seg" role="group" aria-label="Table">${[['all', 'Overall'], ['home', 'Home'], ['away', 'Away']].map(([k, t]) => `<button id="t-${k}" data-tab="${k}" aria-pressed="${sel.tab === k}">${t}</button>`).join('')}</div>
-  <table><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${show.map(([r, i]) => `<tr class="${at.includes(i) ? 'me' : ''}"><td>${i + 1}</td><td>${esc(T[r[0]].short)}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5] - r[6] > 0 ? '+' : ''}${String(r[5] - r[6]).replace('-', '−')}</td><td>${r[7]}</td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${show.map(([r, i]) => `<tr class="${at.includes(i) ? 'me' : ''}"><td>${i + 1}</td><td><span class="tm">${logo(r[0], T[r[0]].col, 20)}${esc(T[r[0]].short)}</span></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5] - r[6] > 0 ? '+' : ''}${String(r[5] - r[6]).replace('-', '−')}</td><td>${r[7]}</td></tr>`).join('')}</tbody></table>
   <button class="more" id="full" data-full>${sel.full ? 'Show fewer teams' : `Show all ${rows.length} teams`}</button>${L.note ? `<p class="key">${esc(L.note)}</p>` : ''}`;
 }
 const line = p => { p = (p || '').toUpperCase(); return p === 'G' ? 0 : /^(D|CD|RB|LB|SW|RWB|LWB)($|-)/.test(p) ? 1 : /^(F|ST|RF|LF|RCF|LCF|CF)($|-)/.test(p) ? 3 : 2; };
-const eleven = (t, c, ps, sub) => `<div><h3>${kit(c)}${esc(T[t].short)}</h3>${sub ? `<p style="margin:0 0 8px">${sub}</p>` : ''}${[0, 1, 2, 3].map(k => { const l = ps.filter(p => line(p[1]) === k); return l.length ? `<ul class="ln">${l.map(p => `<li>${kit(c, 30)}${esc(p[0].split(' ').length > 2 ? p[0].split(' ').slice(-2).join(' ') : p[0])}</li>`).join('')}</ul>` : ''; }).join('')}</div>`;
+const eleven = (t, c, ps, sub) => `<div><h3>${logo(t, c)}${esc(T[t].short)}</h3>${sub ? `<p style="margin:0 0 8px">${sub}</p>` : ''}${[0, 1, 2, 3].map(k => { const l = ps.filter(p => line(p[1]) === k); return l.length ? `<ul class="ln">${l.map(p => `<li>${kit(c, 30)}${esc(p[0].split(' ').length > 2 ? p[0].split(' ').slice(-2).join(' ') : p[0])}</li>`).join('')}</ul>` : ''; }).join('')}</div>`;
 function lineups(m, [hc, ac]) {
   const X = xis[m.id];
   if (X) return `<h2>Line-ups</h2>${chip(m)}<div class="pitch">${eleven(m.h, hc, X.home)}${eleven(m.a, ac, X.away)}</div>`;
@@ -178,7 +205,7 @@ function match(m) {
    <section class="first"><h2>The short version</h2><div class="feel">${m.feel.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>
    ${guess(m, cs)}
    ${likely(m, cs)}
-   ${m.runs.length ? `<section><h2>Streaks going in</h2><ul class="runs">${m.runs.map(r => `<li>${kit(r.team === m.h ? cs[0] : cs[1], 30)}<span><b>${esc(T[r.team].short)}:</b> ${esc(r.text)}</span></li>`).join('')}</ul></section>` : ''}
+   ${m.runs.length ? `<section><h2>Streaks going in</h2><ul class="runs">${m.runs.map(r => `<li>${logo(r.team, r.team === m.h ? cs[0] : cs[1], 30)}<span><b>${esc(T[r.team].short)}:</b> ${esc(r.text)}</span></li>`).join('')}</ul></section>` : ''}
    <section><h2>Last eight league games</h2><div class="form">${formRow(m.h, cs[0])}${formRow(m.a, cs[1])}</div><p class="key">Newest on the right, each team’s own goals first. Green is a win, red a defeat.</p></section>
    <section id="cmp"><h2>How they play</h2>${compare(m, cs)}</section>
    <section><h2>When their goals come</h2>${halves(m, cs)}<p class="key">League goals this season.</p></section>
@@ -228,6 +255,8 @@ const asked = {};
 function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.now() > (asked[m.id] || 0) + MIN) { asked[m.id] = Date.now(); loadPoll(m); } } else { document.title = 'Halfway Line'; home(); } }
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.slide) { slide.rest = Date.now() + 15e3; goTo(+b.dataset.slide); return; }
+  if ('stop' in b.dataset) { slide.off = !slide.off; draw(); document.getElementById('sl-stop').focus({preventScroll: true}); return; }
   if (b.dataset.vote) { vote(now(), +b.dataset.vote); return; }
   if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
   const y = scrollY, x = (document.querySelector('.bar') || {}).scrollLeft; draw(); scrollTo(0, y); if (x) document.querySelector('.bar').scrollLeft = x;
@@ -239,7 +268,6 @@ addEventListener('hashchange', () => { if (!D || location.hash === '#main') retu
 document.addEventListener('visibilitychange', () => D && tick());
 fetch('data.json').then(r => r.json()).then(d => {
   D = d; T = d.teams;
-  document.getElementById('fresh').textContent = `Results up to ${date(d.results_to)}. Times are in your time zone.`;
   draw(); tick(); setInterval(tick, MIN);
 }).catch(e => { console.error(e); main.innerHTML = '<p class="wait">The matches didn’t load. Check your connection and reload the page.</p>'; });
 }
