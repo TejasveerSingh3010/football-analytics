@@ -126,3 +126,8 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
 .done li{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}.done small{color:var(--mid);font-weight:500}
 .done li p+p{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:500;font-size:15px}.yes b{color:var(--go);margin-right:6px}.no b{color:var(--bad);margin-right:6px}
 @media(max-width:700px){.done li{grid-template-columns:minmax(0,1fr)}}
+
+/* the vote after kick-off */
+.result{display:grid;gap:12px}.result li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;font-weight:650}
+.result span{display:flex;align-items:center;gap:9px}.result b{font-size:20px;font-weight:850}
+.result i{grid-column:1/-1;height:12px;background:linear-gradient(var(--c),var(--c)) left/var(--w) 100% no-repeat var(--up)}

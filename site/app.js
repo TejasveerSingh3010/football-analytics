@@ -11,7 +11,7 @@ const live = {}, xis = {}, tried = {};
 let feedDown = false;
 
 /* ---------- voting: one pick per browser; totals come from the poll database once config.js names one */
-const POLL = window.POLL && window.POLL.url ? window.POLL : null, totals = {};
+const POLL = window.POLL && window.POLL.url ? window.POLL : null, totals = {}, pollDown = {};
 const mem = {get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }};
 const picks = mem.get('picks') || {};
 let voter = mem.get('voter'), voteMsg = '';
@@ -20,8 +20,9 @@ async function rpc(name, body) {
   const r = await fetch(`${POLL.url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: POLL.key, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   if (!r.ok) throw Error(r.status); return r.json();
 }
-async function loadPoll(m) { if (!POLL) return; try { totals[m.id] = await rpc('poll', {m: m.id, kick: m.t}); if (now() === m) paintVote(m); } catch (e) { console.error(e); } }
+async function loadPoll(m) { if (!POLL) return; try { totals[m.id] = await rpc('poll', {m: m.id, kick: m.t}); delete pollDown[m.id]; if (now() === m) paintVote(m); } catch (e) { console.error(e); pollDown[m.id] = true; if (now() === m) paintVote(m); } }
 async function vote(m, p) {
+  if (Date.now() >= +new Date(m.t)) { paintVote(m); loadPoll(m); return; }
   const before = picks[m.id]; picks[m.id] = p; voteMsg = ''; paintVote(m);
   if (POLL) try { totals[m.id] = await rpc('cast_vote', {m: m.id, kick: m.t, v: voter, p}); }
   catch (e) { console.error(e); if (before == null) delete picks[m.id]; else picks[m.id] = before; voteMsg = 'Your vote didn’t go through. Try again.'; }
@@ -36,8 +37,13 @@ function share(v) {            /* whole percentages that add up to 100 */
 function voting(m, cs) {
   const open = Date.now() < +new Date(m.t), mine = picks[m.id], t = totals[m.id], n = t ? t[0] + t[1] + t[2] : 0, show = t && n && (mine != null || !open), pc = show ? share(t) : null;
   const names = [T[m.h].short, 'Draw', T[m.a].short], cols = [fill(cs[0]), '#8a93a3', fill(cs[1])], many = `${n.toLocaleString()} ${n === 1 ? 'vote' : 'votes'}`;
-  const say = voteMsg || (!open ? (n ? `Voting closed at kick-off. ${many}.` : 'Voting closed at kick-off.') : mine == null ? (n ? `${many} so far. Pick one to see how others voted.` : 'Pick one. You can change it until kick-off.') : show ? `${many}. You can change yours until kick-off.` : 'Your pick is saved on this device. You can change it until kick-off.');
-  return `<h2>Who will win?</h2><div class="vote" role="group" aria-label="Who will win?">${names.map((x, i) => `<button id="v-${i}" data-vote="${i}" aria-pressed="${mine === i}" ${open ? '' : 'disabled'} style="--c:${cols[i]};--w:${pc ? pc[i] : 0}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span>${pc ? `<b>${pc[i]}%</b>` : ''}</button>`).join('')}</div><p class="key" aria-live="polite">${say}</p>`;
+  if (!open) {                 /* kicked off: the result of the vote, nothing to press */
+    const L = live[m.id], w = L && L.state === 'post' ? (L.score[0] > L.score[1] ? 0 : L.score[0] === L.score[1] ? 1 : 2) : null;
+    const you = mine == null ? '' : ` You picked ${mine === 1 ? 'a draw' : esc(names[mine])}${w == null ? '' : w === mine ? ', and you were right' : ''}.`;
+    return `<h2>How fans voted</h2>${n ? `<ul class="result">${names.map((x, i) => `<li style="--c:${cols[i]};--w:${pc[i]}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span><b>${pc[i]}%</b><i></i></li>`).join('')}</ul>` : ''}<p class="key">${n ? `${many}.` : t ? 'Nobody voted on this match.' : POLL && !pollDown[m.id] ? 'Loading the votes…' : 'The votes can’t be loaded right now.'}${you}</p>`;
+  }
+  const say = voteMsg || (mine == null ? (n ? `${many} so far. Pick one to see how others voted.` : 'Pick one. You can change it until kick-off.') : show ? `${many}. You can change yours until kick-off.` : 'Your pick is saved on this device. You can change it until kick-off.');
+  return `<h2>Who will win?</h2><div class="vote" role="group" aria-label="Who will win?">${names.map((x, i) => `<button id="v-${i}" data-vote="${i}" aria-pressed="${mine === i}" style="--c:${cols[i]};--w:${pc ? pc[i] : 0}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span>${pc ? `<b>${pc[i]}%</b>` : ''}</button>`).join('')}</div><p class="key" aria-live="polite">${say}</p>`;
 }
 function guess(m, cs) {
   const g = m.guess; if (!g) return '<section><h2>Our guess</h2><p class="key">Too few games this season to make one.</p></section>';
