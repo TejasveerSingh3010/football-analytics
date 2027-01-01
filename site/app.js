@@ -10,6 +10,48 @@ let D, T, sel = {day: null, lg: '', stat: 'venue', tab: 'all', full: false};
 const live = {}, xis = {}, tried = {};
 let feedDown = false;
 
+/* ---------- voting: one pick per browser; totals come from the poll database once config.js names one */
+const POLL = window.POLL && window.POLL.url ? window.POLL : null, totals = {};
+const mem = {get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }};
+const picks = mem.get('picks') || {};
+let voter = mem.get('voter'), voteMsg = '';
+if (!voter) mem.set('voter', voter = crypto.randomUUID());
+async function rpc(name, body) {
+  const r = await fetch(`${POLL.url}/rest/v1/rpc/${name}`, {method: 'POST', headers: {apikey: POLL.key, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw Error(r.status); return r.json();
+}
+async function loadPoll(m) { if (!POLL) return; try { totals[m.id] = await rpc('poll', {m: m.id, kick: m.t}); if (now() === m) paintVote(m); } catch (e) { console.error(e); } }
+async function vote(m, p) {
+  const before = picks[m.id]; picks[m.id] = p; voteMsg = ''; paintVote(m);
+  if (POLL) try { totals[m.id] = await rpc('cast_vote', {m: m.id, kick: m.t, v: voter, p}); }
+  catch (e) { console.error(e); if (before == null) delete picks[m.id]; else picks[m.id] = before; voteMsg = 'Your vote didn’t go through. Try again.'; }
+  mem.set('picks', picks); if (now() === m) paintVote(m);
+}
+const paintVote = m => { const box = document.getElementById('vote'), id = document.activeElement && document.activeElement.id; if (!box) return; box.innerHTML = voting(m, pair(m)); if (/^v-/.test(id)) { const b = document.getElementById(id); if (b) b.focus({preventScroll: true}); } };
+function share(v) {            /* whole percentages that add up to 100 */
+  const n = v.reduce((a, b) => a + b, 0); if (!n) return [0, 0, 0];
+  const x = v.map(k => k / n * 100), f = x.map(Math.floor); let left = 100 - f.reduce((a, b) => a + b, 0);
+  x.map((k, i) => [k - f[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) f[i]++; }); return f;
+}
+function voting(m, cs) {
+  const open = Date.now() < +new Date(m.t), mine = picks[m.id], t = totals[m.id], n = t ? t[0] + t[1] + t[2] : 0, show = t && n && (mine != null || !open), pc = show ? share(t) : null;
+  const names = [T[m.h].short, 'Draw', T[m.a].short], cols = [fill(cs[0]), '#8a93a3', fill(cs[1])], many = `${n.toLocaleString()} ${n === 1 ? 'vote' : 'votes'}`;
+  const say = voteMsg || (!open ? (n ? `Voting closed at kick-off. ${many}.` : 'Voting closed at kick-off.') : mine == null ? (n ? `${many} so far. Pick one to see how others voted.` : 'Pick one. You can change it until kick-off.') : show ? `${many}. You can change yours until kick-off.` : 'Your pick is saved on this device. You can change it until kick-off.');
+  return `<h2>Who will win?</h2><div class="vote" role="group" aria-label="Who will win?">${names.map((x, i) => `<button id="v-${i}" data-vote="${i}" aria-pressed="${mine === i}" ${open ? '' : 'disabled'} style="--c:${cols[i]};--w:${pc ? pc[i] : 0}%"><span>${i === 1 ? '' : kit(cs[i / 2])}${esc(x)}</span>${pc ? `<b>${pc[i]}%</b>` : ''}</button>`).join('')}</div><p class="key" aria-live="polite">${say}</p>`;
+}
+function guess(m, cs) {
+  const g = m.guess; if (!g) return '<section><h2>Our guess</h2><p class="key">Too few games this season to make one.</p></section>';
+  const p = share(g.p), R = D.record, X = D.tested, other = g.top.filter(([a, b]) => a !== g.s[0] || b !== g.s[1]).slice(0, 2), pct = x => Math.round(x * 100);
+  return `<section><h2>Our guess</h2><div class="guess"><span>${kit(cs[0], 40)}${esc(T[m.h].short)}</span><b>${g.s.join('–')}</b><span>${kit(cs[1], 40)}${esc(T[m.a].short)}</span></div>
+  <div class="split3" aria-hidden="true"><i style="width:${p[0]}%;background:${fill(cs[0])}"></i><i style="width:${p[1]}%;background:#8a93a3"></i><i style="width:${p[2]}%;background:${fill(cs[1])}"></i></div>
+  <p class="three"><span>${esc(T[m.h].short)} win <b>${p[0]}%</b></span><span>Draw <b>${p[1]}%</b></span><span>${esc(T[m.a].short)} win <b>${p[2]}%</b></span></p>
+  <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. In ${X.matches.toLocaleString()} past matches it had the right result ${pct(X.result)}% of the time and the exact score ${pct(X.score)}%.${R.n ? ` Since launch: ${R.right} of ${R.n} results right, ${R.exact} exact ${R.exact === 1 ? 'score' : 'scores'}.` : ''}</p></section>`;
+}
+function myRecord() {
+  const done = Object.keys(picks).filter(i => i in D.results), ok = done.filter(i => D.results[i] === picks[i]).length;
+  return done.length ? `<p class="key mine">Your picks: ${ok} of ${done.length} right</p>` : '';
+}
+
 /* ---------- club colours */
 const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 const light = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -60,7 +102,7 @@ function home() {
   main.innerHTML = `<h1 class="skip">Football matches this week</h1>${hero(big, true)}
   <div class="under"><p>${hook(big)}</p>${chip(big)}</div>
   <nav class="bar" aria-label="Day">${days.map(d => `<button id="d-${d}" data-day="${d}" aria-pressed="${d === sel.day}">${label(d)}<small>${date(ofDay(d)[0].t)}, ${ofDay(d).length} ${ofDay(d).length > 1 ? 'matches' : 'match'}</small></button>`).join('')}</nav>
-  <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select></div>
+  <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${myRecord()}</div>
   ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}`;
 }
 function row(m) {
@@ -109,7 +151,9 @@ function match(m) {
   main.innerHTML = `<h1 class="skip">${esc(T[m.h].name)} v ${esc(T[m.a].name)}</h1><div><a class="back" href="#">All matches</a></div>${hero(m, false)}
   <div class="under"><p>${esc(L.name)}</p>${chip(m)}</div>
   <div class="two"><div>
+   <section class="first" id="vote">${voting(m, cs)}</section>
    <section class="first"><h2>The short version</h2><div class="feel">${m.feel.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>
+   ${guess(m, cs)}
    ${m.runs.length ? `<section><h2>Streaks going in</h2><ul class="runs">${m.runs.map(r => `<li>${kit(r.team === m.h ? cs[0] : cs[1], 30)}<span><b>${esc(T[r.team].short)}:</b> ${esc(r.text)}</span></li>`).join('')}</ul></section>` : ''}
    <section><h2>Last eight league games</h2><div class="form">${formRow(m.h, cs[0])}${formRow(m.a, cs[1])}</div><p class="key">Newest on the right, each team’s own goals first. Green is a win, red a defeat.</p></section>
    <section id="cmp"><h2>How they play</h2>${compare(m, cs)}</section>
@@ -156,16 +200,18 @@ async function tick() {
 
 /* ---------- start */
 const now = () => { const id = (location.hash.match(/^#match-(\d+)$/) || [])[1]; return id && D.matches.find(m => m.id === +id); };
-function draw() { const m = now(); if (m) match(m); else { document.title = 'Halfway Line'; home(); } }
+const asked = {};
+function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.now() > (asked[m.id] || 0) + MIN) { asked[m.id] = Date.now(); loadPoll(m); } } else { document.title = 'Halfway Line'; home(); } }
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.vote) { vote(now(), +b.dataset.vote); return; }
   if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
   const y = scrollY, x = (document.querySelector('.bar') || {}).scrollLeft; draw(); scrollTo(0, y); if (x) document.querySelector('.bar').scrollLeft = x;
   const again = document.getElementById(b.id); if (again) again.focus({preventScroll: true});
   tick();
 });
 main.addEventListener('change', e => { if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
-addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
+addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
 document.addEventListener('visibilitychange', () => D && tick());
 fetch('data.json').then(r => r.json()).then(d => {
   D = d; T = d.teams;

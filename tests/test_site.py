@@ -76,3 +76,31 @@ def test_no_betting_words_on_the_site(root):
     site = build.Path(build.__file__).parent.parent / "site"
     text = " ".join((site / f).read_text() for f in ("index.html", "app.js")) + json.dumps([[m["feel"], m["runs"]] for m in json.load(open(root / "site/data.json"))["matches"]])
     assert not re.search(r"\b(bets?|betting|odds|stake|bookmaker|tips?|wager|over 2\.5|btts|handicap)\b", text, re.I)
+
+
+def test_predictions_are_frozen_at_kick_off_and_scored(root):
+    (root / "data/predictions.csv").unlink(missing_ok=True)
+    d = build.main(NOW)
+    g = {m["id"]: m["guess"] for m in d["matches"]}
+    assert sum(x is not None for x in g.values()) > 80 and all(abs(sum(x["p"]) - 1) < .01 for x in g.values() if x)
+    assert d["record"]["n"] == 0, "nothing counts before a logged match is played"
+    first = next(m for m in d["matches"] if m["lg"] == "eng.2")
+    kick = datetime.fromisoformat(first["t"])
+    rows = [dict(r) for r in csv.DictReader(open(root / "data/matches.csv"))]
+    for r in rows:
+        if int(r["id"]) == first["id"]:
+            r.update(status="FT", hg=first["guess"]["s"][0], ag=first["guess"]["s"][1])
+    with open(root / "data/matches.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
+    later = build.main(kick + build.timedelta(hours=3))
+    assert later["record"] == {"n": 1, "right": 1, "exact": 1}
+    logged = {int(r["id"]): r for r in csv.DictReader(open(root / "data/predictions.csv"))}
+    assert datetime.fromisoformat(logged[first["id"]]["made_at"]) == NOW
+
+
+def test_predictions_never_see_the_future():
+    from pipeline import predict
+    ms = [r for r in build.load() if r["done"] and r["league"] == "eng.1"]
+    at = ms[-100]["t"]
+    a, b = predict.ratings(ms, at), predict.ratings([r for r in ms if r["t"] < at], at)
+    assert dict(a["goals"]["att"]) == dict(b["goals"]["att"])

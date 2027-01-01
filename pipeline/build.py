@@ -1,8 +1,11 @@
-"""Turn the stored matches into site/data.json: everything the pages show. No odds, no picks, no predictions."""
+"""Turn the stored matches into site/data.json: everything the pages show. No odds, no betting."""
 import csv, json, math, sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pipeline import predict          # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LEAGUES = {"eng.1": ("Premier League", "England"), "esp.1": ("La Liga", "Spain"), "ita.1": ("Serie A", "Italy"), "ger.1": ("Bundesliga", "Germany"),
@@ -142,6 +145,51 @@ def feel(m, home, away, pos, pts, avg, name):
     return out
 
 
+LOG = "id league kickoff home_id away_id made_at home draw away score_h score_a".split()
+
+
+def log_predictions(ms, coming, now):
+    """Predict every coming match and keep the last prediction made before kick-off in data/predictions.csv. Returns ({id: prediction}, record)."""
+    path = ROOT / "data/predictions.csv"
+    log = {}
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            log = {int(r["id"]): r for r in csv.DictReader(f)}
+    done, tops = [r for r in ms if r["done"]], {}
+    for lg in {m["league"] for m in coming}:
+        rows = [r for r in done if r["league"] == lg]
+        R = predict.ratings(rows, now)
+        cur = max(r["season"] for r in rows)
+        played = defaultdict(int)
+        for r in rows:
+            if r["season"] == cur:
+                played[r["home_id"]] += 1; played[r["away_id"]] += 1
+        for m in coming:
+            if m["league"] != lg or m["t"] <= now or not R or min(played[m["home_id"]], played[m["away_id"]]) < MIN_GAMES:
+                continue
+            s = predict.summary(predict.scoreline(R, m["home_id"], m["away_id"]))
+            tops[m["id"]] = [[i, j, round(v, 3)] for i, j, v in s["top"]]
+            new = dict(zip(LOG, [m["id"], lg, m["date_utc"], m["home_id"], m["away_id"], now.isoformat(timespec="minutes"), *(f"{x:.3f}" for x in s["res"]), *s["score"]]))
+            old = log.get(m["id"])
+            if not old or any(str(old[k]) != str(new[k]) for k in LOG if k != "made_at"):
+                log[m["id"]] = new
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, LOG, lineterminator="\n"); w.writeheader()
+        w.writerows(sorted(log.values(), key=lambda r: (r["kickoff"], int(r["id"]))))
+    res, n, right, exact = {r["id"]: r for r in done}, 0, 0, 0
+    for i, p in log.items():
+        r = res.get(i)
+        if r and datetime.fromisoformat(p["made_at"]) < r["t"]:
+            chances = [float(p[k]) for k in ("home", "draw", "away")]
+            n += 1; right += chances.index(max(chances)) == outcome(r); exact += (int(p["score_h"]), int(p["score_a"])) == (r["hg"], r["ag"])
+    out = {i: {"p": [float(p[k]) for k in ("home", "draw", "away")], "s": [int(p["score_h"]), int(p["score_a"])], "top": tops.get(i, [])} for i, p in log.items()}
+    return out, {"n": n, "right": right, "exact": exact}
+
+
+def outcome(r):
+    return 0 if r["hg"] > r["ag"] else 1 if r["hg"] == r["ag"] else 2
+
+
 def main(now=None):
     now = now or datetime.now(timezone.utc)
     ms = load()
@@ -157,6 +205,9 @@ def main(now=None):
     coming = [r for r in ms if not r["done"] and r["status"] in ("NS", "LIVE") and now - timedelta(hours=14) < r["t"] < now + timedelta(days=DAYS)]
     out = {"built": now.isoformat(timespec="minutes"), "results_to": max(r["t"] for r in ms if r["done"]).isoformat(), "leagues": {}, "teams": {}, "matches": []}
     ctx = {}
+    guess, out["record"] = log_predictions(ms, coming, now)
+    out["tested"] = json.loads((ROOT / "data/backtest.json").read_text())
+    out["results"] = {r["id"]: outcome(r) for r in ms if r["done"] and r["t"] > now - timedelta(days=45)}      # to mark visitors' own picks
     for lg, (title, land) in LEAGUES.items():
         rows = [r for r in ms if r["league"] == lg and r["season"] == season[lg] and r["done"]]
         hist = [g for r in ms if r["league"] == lg and r["done"] for g in (side_of(r, r["home_id"]), side_of(r, r["away_id"]))]
@@ -183,7 +234,7 @@ def main(now=None):
         now_h, now_a = ([g for g in log[t] if g["r"]["season"] == season[lg] and g["r"]["league"] == lg] for t in (h, a))
         h2h = [g["r"] for g in log[h] if g["opp"] == a]
         out["matches"].append({"id": m["id"], "lg": lg, "t": m["date_utc"], "h": h, "a": a, "ph": c["pos"].get(h), "pa": c["pos"].get(a),
-                               "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
+                               "guess": guess.get(m["id"]), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
                                "runs": [{"team": x["team"], "text": x["text"], "n": x["n"], "hits": x["hits"]} for x in runs],
                                "h2h": [[r["date_utc"], r["league"], r["home_id"], r["away_id"], int(r["hg"]), int(r["ag"])] for r in reversed(h2h)]})
         for t in (h, a):
