@@ -141,7 +141,7 @@ main.addEventListener('touchstart', e => { if (e.target.closest('#slides')) slid
 addEventListener('resize', () => { const el = track(); if (el) goTo([...el.children].findIndex(x => x.dataset.m === slide.id), false); });
 function hero(m, link) {
   const [h, a] = pair(m), s = score(m), tag = link ? 'a' : 'div', th = n => n ? `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'} in the table` : '';
-  const half = (c, k, id, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b style="--n:${Math.max(...[m.h, m.a].flatMap(t => T[t].short.split(/\s+/)).map(w => w.length))}">${esc(T[id].short)}</b><span>${th(p)}</span></div><i class="crest">${logo(id, c, 110, true)}</i></div>`;
+  const half = (c, k, id, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b style="--n:${Math.max(6, ...[m.h, m.a].map(t => T[t].short.length))}">${esc(T[id].short)}</b><span>${th(p)}</span></div><i class="crest">${logo(id, c, 110, true)}</i></div>`;
   return `<${tag} class="hero" ${link ? `href="#match-${m.id}"` : ''}>${half(h, 'h', m.h, m.ph)}${half(a, 'a', m.a, m.pa)}<div class="mid"><time datetime="${m.t}">${s ? s.join('–') : time(m.t)}<small>${s ? esc(status(m)[1]) : date(m.t, {weekday: 'short', day: 'numeric', month: 'short'})}</small></time></div></${tag}>`;
 }
 function home() {

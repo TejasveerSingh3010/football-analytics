@@ -146,11 +146,11 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px}.row .st:has(.skip){justify-self:end}
 .gone{margin-top:10px!important;font-size:14px!important}.gone b{color:var(--ink)}
 /* featured match: name on the outside, logo next to the halfway line */
-.half{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;min-height:250px;padding:24px max(74px,9vw) 24px max(20px,calc((100vw - 1140px)/2))}
+.half{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;min-height:215px;padding:24px max(74px,9vw) 24px max(20px,calc((100vw - 1140px)/2))}
 .half.a{flex-direction:row-reverse;align-items:center;padding:24px max(20px,calc((100vw - 1140px)/2)) 24px max(74px,9vw)}
-.half>div{flex:1;container-type:inline-size}.half b{display:block;overflow-wrap:normal;word-break:normal;font-size:clamp(19px,calc(100cqi/(var(--n)*.76)),62px)}
+.half>div{flex:1;container-type:inline-size}.half b{display:block;overflow-wrap:normal;word-break:normal;font-size:clamp(12px,calc(100cqi/(var(--n)*.8)),62px)}
 .crest,.half.h .crest,.half.a .crest{position:static;flex:none;width:clamp(84px,10.5vw,132px)}
-@media(max-width:860px){.half,.half.a{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:220px;padding:16px 16px 18px}.half.a{align-items:flex-end}.half>div{flex:none;width:100%}.half b{font-size:clamp(19px,calc(100cqi/(var(--n)*.76)),32px)}.crest,.half.h .crest,.half.a .crest{width:84px}}
+@media(max-width:860px){.half,.half.a{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:220px;padding:16px 16px 18px}.half.a{align-items:flex-end}.half>div{flex:none;width:100%}.half b{font-size:clamp(12px,calc(100cqi/(var(--n)*.8)),32px)}.crest,.half.h .crest,.half.a .crest{width:84px}}
 @media(max-width:860px){.row{position:relative}.row .st:has(.skip){position:absolute;right:0;top:16px}.row .vs{padding-right:32px}}
 @media(max-width:860px){.half,.half.a{min-height:228px}.mid{place-items:end center;padding-bottom:14px}.mid time{width:92px}}
 
@@ -159,7 +159,7 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
  body{font-size:15px}.top{padding-block:10px 4px}.brand{font-size:16px;gap:8px}.brand svg{width:22px;height:22px}
  .feat-top{min-height:38px}.feat-top h2{font-size:15px;font-stretch:100%;font-weight:700}.feat-top button{width:22px;height:38px}.feat-top [data-slide]::before{width:14px;height:4px}
  .half,.half.a{flex-direction:column-reverse;align-items:center;justify-content:center;gap:8px;min-height:138px;padding:14px 38px 12px 12px;text-align:center}.half.a{padding:14px 12px 12px 38px}
- .half b{font-size:clamp(14px,calc(100cqi/(var(--n)*.76)),19px);letter-spacing:-.01em;line-height:1.1}.half span{margin-top:3px;font-size:13px;font-weight:500}
+ .half b{font-size:clamp(12px,calc(100cqi/(var(--n)*.8)),19px);letter-spacing:-.01em;line-height:1.1}.half span{margin-top:3px;font-size:13px;font-weight:500}
  .crest,.half.h .crest,.half.a .crest{width:54px}
  .mid{place-items:center;padding:0}.mid time{width:76px;font-size:14px}.mid small{font-size:13px;font-stretch:80%;line-height:1.2;white-space:nowrap}
  .under{padding-block:10px 0;gap:4px 12px}.under p{font-size:15px;line-height:1.35}.feat .under p{flex:1 1 100%}.lgname,.st{font-size:13px}.st svg{width:17px;height:17px}
@@ -174,3 +174,4 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
  .seg button{padding:5px 10px;font-size:14px}.cmp{gap:10px}.cmp h3{font-size:13px}.cmp b{font-size:16px}.tr span{height:11px}.g{font-size:14px}table{font-size:14px}th,td{padding:5px 4px}.h2h li{padding:7px 0;font-size:14px}
  footer{padding-block:30px 28px;font-size:13px}
 }
+.half b{white-space:nowrap;text-wrap:nowrap}
