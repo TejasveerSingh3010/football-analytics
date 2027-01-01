@@ -121,3 +121,29 @@ def test_calls_are_logged_before_kick_off_and_marked_honestly(root):
     got = build.main(datetime.fromisoformat(m["t"]) + build.timedelta(hours=3))["calls"]["recent"][0]["calls"]
     assert {c[0]: c[4] for c in got if c[0] in ("corners", "cards", "goals", "nolose")} == {c[0]: c[0] != "cards" for c in m["calls"] if c[0] != "target"}
     assert not any(c[0] == "target" for c in got), "a stat that was not recorded is not counted either way"
+
+
+def squad(out=(), red=(), bench=(), shape=(4, 3, 3)):
+    """Players 1-11 start by default, 12-18 sit on the bench. Ids in `out` are not in the squad and ids in `bench` swap with a substitute of the same line."""
+    pos = ["G"] + ["CD"] * shape[0] + ["CM"] * shape[1] + ["F"] * shape[2]
+    rows = [[i + 1, f"P{i + 1}", p, 1, int(i + 1 in red), 0] for i, p in enumerate(pos)]
+    swap = {1: 12, 3: 13, 7: 14, 10: 15}
+    for i in {*out, *bench}:
+        r = rows[i - 1]
+        rows[i - 1] = [swap[i], f"P{swap[i]}", r[2], 1, 0, 0]
+        if i in bench:
+            rows.append([i, f"P{i}", "SUB", 0, 0, 0])
+    have = {r[0] for r in rows}
+    return rows + [[i, f"P{i}", "SUB", 0, 0, 0] for i in (12, 13, 14, 15) if i not in have]
+
+
+def test_strongest_available_eleven():
+    who = lambda games: {n for n, _ in build.strongest(games)["xi"]}
+    full = {f"P{i}" for i in range(1, 12)}
+    assert who([squad()] * 6) == full
+    assert who([squad(bench=(10,))] + [squad()] * 5) == full, "a regular who was only rested still makes it"
+    hurt = [squad(out=(10,))] + [squad()] * 5
+    assert who(hurt) == full - {"P10"} | {"P15"} and build.strongest(hurt)["out"] == [["P10", "not in the last squad"]]
+    off = [squad(red=(3,))] + [squad(out=(3,))] + [squad()] * 5
+    assert who(off) == full - {"P3"} | {"P13"} and build.strongest(off)["out"] == [["P3", "sent off"]]
+    assert [l for _, l in build.strongest([squad()] * 6)["xi"]].count(1) == 4 and build.strongest([squad()] * 2) is None

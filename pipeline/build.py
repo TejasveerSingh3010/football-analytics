@@ -1,5 +1,5 @@
 """Turn the stored matches into site/data.json: everything the pages show. No odds, no betting."""
-import csv, json, math, sys
+import csv, json, math, re, sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,7 +13,7 @@ LEAGUES = {"eng.1": ("Premier League", "England"), "esp.1": ("La Liga", "Spain")
            "bel.1": ("Pro League", "Belgium"), "sco.1": ("Premiership", "Scotland"), "ksa.1": ("Saudi Pro League", "Saudi Arabia")}
 EARLY = {"eng.1": 75}                         # minutes before kick-off when line-ups usually appear; 60 elsewhere
 DEDUCTIONS = {("eng.2", 2026, 376): 4}        # league, season, team: points taken off (Southampton)
-DAYS, MIN_GAMES = 8, 5
+DAYS, MIN_GAMES, GAMES = 8, 5, 8              # days ahead; league games before we predict; games behind the strongest XI
 # Clubs with the biggest followings, for the featured matches. A judgement call: change the numbers freely (10 = biggest in the world).
 FANS = {86: 10, 83: 10, 360: 10, 364: 9.5, 382: 9, 363: 9, 359: 9, 817: 9, 132: 8.5, 160: 8.5, 111: 8, 103: 8, 110: 8, 929: 7.5, 367: 7.5, 1068: 7, 124: 7,
         114: 6, 104: 6, 2276: 6, 362: 5.5, 361: 5.5, 8346: 5.5, 176: 5, 1929: 5, 139: 5, 437: 5, 2250: 5, 256: 5, 257: 5, 112: 4.5, 371: 4.5, 368: 4.5, 357: 4.5,
@@ -114,6 +114,61 @@ def streaks(games, usual, home):
 
 def own(name):
     return name + ("'" if name.endswith("s") else "'s")
+
+
+def line(pos):
+    """0 keeper, 1 defence, 2 midfield, 3 attack, from ESPN's position code."""
+    p = (pos or "").upper()
+    return 0 if p == "G" else 1 if re.match(r"(D|CD|RB|LB|SW|RWB|LWB)($|-)", p) else 3 if re.match(r"(F|ST|RF|LF|RCF|LCF|CF)($|-)", p) else 2
+
+
+def across(pos):
+    """Left to right within a line."""
+    p = (pos or "").upper()
+    return -2 if re.match(r"L(B|M|F|WB)$", p) else 2 if re.match(r"R(B|M|F|WB)$", p) else -1 if p.endswith("-L") else 1 if p.endswith("-R") else 0
+
+
+def strongest(games):
+    """The strongest XI a club can name, from its recent league squads. games: newest first, each [[id, name, position, started, sent off, goals + assists], ...].
+    Players are ranked by how often they start (recent games count more) with a little for goals and assists, and lined up in the club's most used
+    shape. Left out: anyone missing from the newest squad, or sent off in that match."""
+    if len(games) < 3:
+        return None
+    score, lines, spot, name, shapes, total = defaultdict(float), defaultdict(lambda: defaultdict(float)), {}, {}, defaultdict(float), 0
+    for k, squad in enumerate(games):
+        w = .88 ** k
+        total += w
+        n = [0, 0, 0, 0]
+        for i, who, pos, start, _, ga in squad:
+            name.setdefault(i, who)
+            if start:
+                n[line(pos)] += 1
+                score[i] += w
+                lines[i][line(pos)] += w
+                spot.setdefault((i, line(pos)), pos)
+            score[i] += .12 * w * min(ga, 3)
+        shapes[tuple(n)] += w
+    shape = max(shapes, key=shapes.get)
+    here = {p[0] for p in games[0]}
+    off = {p[0] for p in games[0] if p[4]}
+    free = sorted((i for i in score if i in here and i not in off and lines[i]), key=lambda i: -score[i])
+    used, team = set(), []
+    for l in range(4):
+        for i in [i for i in free if max(lines[i], key=lines[i].get) == l][:shape[l]]:
+            used.add(i)
+            team.append([i, l])
+    for l in range(4):                                    # a line that is short gets someone who has started there, then the best of the rest
+        while sum(x[1] == l for x in team) < shape[l]:
+            rest = [i for i in free if i not in used and (l == 0) == (0 in lines[i])]
+            if not rest:
+                return None
+            i = max(rest, key=lambda i: (l in lines[i], score[i]))
+            used.add(i)
+            team.append([i, l])
+    team.sort(key=lambda x: (x[1], across(spot.get(tuple(x), ""))))
+    out = [[name[i], "sent off" if i in off else "not in the last squad"] for i in sorted(score, key=lambda i: -score[i])
+           if (i in off or i not in here) and sum(lines[i].values()) >= .5 * total]
+    return {"xi": [[name[i], l] for i, l in team], "out": out, "games": len(games)}
 
 
 def ordinal(n):
@@ -245,7 +300,7 @@ def main(now=None):
     now = now or datetime.now(timezone.utc)
     ms = load()
     teams = json.loads((ROOT / "data/teams.json").read_text(encoding="utf-8"))
-    xis = json.loads((ROOT / "data/lineups.json").read_text(encoding="utf-8"))
+    xis = json.loads((ROOT / "data/squads.json").read_text(encoding="utf-8")) if (ROOT / "data/squads.json").exists() else {}
     name = {int(k): (v["short"] or v["name"]).strip() for k, v in teams.items()}
     log = defaultdict(list)
     for r in ms:
@@ -294,16 +349,14 @@ def main(now=None):
                 continue
             gs = [g for g in log[t] if g["r"]["season"] == season[lg] and g["r"]["league"] == lg]
             part = {"all": gs, "home": [g for g in gs if g["home"]], "away": [g for g in gs if not g["home"]]}
-            last = log[t][-1]["r"] if log[t] else None
-            xi = xis.get(str(last["id"])) if last else None
+            recent = [xis[str(g["r"]["id"])]["home" if g["home"] else "away"] for g in reversed(log[t][-GAMES:]) if str(g["r"]["id"]) in xis]
             out["teams"][t] = {"name": teams[str(t)]["name"], "short": name[t], "col": teams[str(t)]["colours"],
                                "form": [[g["r"]["date_utc"], g["opp"], int(g["home"]), int(g["gf"]), int(g["ga"])] for g in log[t][-8:]],
                                "stats": {w: {"n": len(v), **{k: mean([g[k] for g in v]) for k in STATS}} for w, v in part.items()},
                                "halves": [int(sum(g[k] for g in gs if k in g)) for k in ("f1", "f2", "a1", "a2")],
-                               "xi": {"date": last["date_utc"], "opp": last["away_id"] if last["home_id"] == t else last["home_id"],
-                                      "players": xi["home" if last["home_id"] == t else "away"]} if xi else None}
+                               "xi": strongest(recent)}
     need = {x for m in out["matches"] for r in m["h2h"] for x in r[2:4]} | {f[1] for t in out["teams"].values() for f in t["form"]} | \
-           {x[k] for x in out["calls"]["recent"] for k in "ha"} | {t["xi"]["opp"] for t in out["teams"].values() if t["xi"]} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
+           {x[k] for x in out["calls"]["recent"] for k in "ha"} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
     for t in need - set(out["teams"]):
         out["teams"][t] = {"name": teams[str(t)]["name"], "short": name[t], "col": teams[str(t)]["colours"]}
     (ROOT / "site/data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

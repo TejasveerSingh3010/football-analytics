@@ -5,6 +5,7 @@ import csv
 import json
 import sys
 import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -12,7 +13,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from pipeline.build import LEAGUES          # noqa: E402
+from pipeline.build import DAYS, GAMES, LEAGUES          # noqa: E402
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 COLS = "id league season phase date_utc status home_id away_id hg ag ht_h ht_a sh sa sth sta ch ca fh fa yh ya rh ra ph pa".split()
@@ -144,10 +145,18 @@ def get(path: str, **params) -> dict:
             time.sleep(wait)
 
 
-def xi(summary: dict) -> dict | None:
-    out = {t.get("homeAway"): [[p["athlete"]["displayName"], (p.get("position") or {}).get("abbreviation") or ""] for p in t.get("roster") or [] if p.get("starter")]
-           for t in summary.get("rosters") or []}
-    return out if len(out.get("home") or []) == 11 and len(out.get("away") or []) == 11 else None
+def squads(summary: dict) -> dict | None:
+    """{home / away: [[player id, name, position, started, sent off, goals + assists], ...]} for everyone in the matchday squad; None until both XIs are complete."""
+    out = {}
+    for t in summary.get("rosters") or []:
+        rows = []
+        for p in t.get("roster") or []:
+            a, st = p.get("athlete") or {}, {x.get("name"): x.get("value") for x in p.get("stats") or []}
+            if a.get("id"):
+                rows.append([int(a["id"]), a.get("displayName") or "?", (p.get("position") or {}).get("abbreviation") or "", int(bool(p.get("starter"))),
+                             int(bool(st.get("redCards"))), int((st.get("totalGoals") or 0) + (st.get("goalAssists") or 0))])
+        out[t.get("homeAway")] = rows
+    return out if all(sum(r[3] for r in out.get(k) or []) == 11 for k in ("home", "away")) else None
 
 
 def save(path: Path, text: str) -> None:
@@ -157,11 +166,11 @@ def save(path: Path, text: str) -> None:
 
 
 def main(get=get, now=None) -> None:
-    now = now or datetime.now(timezone.utc)
+    now, began = now or datetime.now(timezone.utc), time.monotonic()
     with open(ROOT / "data/matches.csv", encoding="utf-8") as f:
         rows = {int(r["id"]): r for r in csv.DictReader(f)}
     teams = json.loads((ROOT / "data/teams.json").read_text(encoding="utf-8"))
-    xis = json.loads((ROOT / "data/lineups.json").read_text(encoding="utf-8"))
+    xis = json.loads((ROOT / "data/squads.json").read_text(encoding="utf-8")) if (ROOT / "data/squads.json").exists() else {}
     months = sorted({(now + timedelta(days=d)).strftime("%Y%m") for d in (-10, 0, 10)})
     failed = []
     for league in LEAGUES:
@@ -181,28 +190,29 @@ def main(get=get, now=None) -> None:
         raise SystemExit("Most of the feed could not be read, nothing saved:\n" + "\n".join(failed))
     when = lambda r: datetime.fromisoformat(r["date_utc"])      # noqa: E731
     order = sorted(rows.values(), key=lambda r: (r["date_utc"], int(r["id"])))
-    last, soon = {}, set()
+    last, soon = defaultdict(list), set()
     for r in order:
         for t in (int(r["home_id"]), int(r["away_id"])):
             if r["status"] == "FT":
-                last[t] = r
-            elif r["status"] == "NS" and now < when(r) < now + timedelta(days=3):
+                last[t] = [*last[t][-GAMES + 1:], r]
+            elif r["status"] == "NS" and now < when(r) < now + timedelta(days=DAYS):
                 soon.add(t)
-    for r in {last[t]["id"]: last[t] for t in soon if t in last}.values():
-        if str(r["id"]) not in xis:
+    want = {str(r["id"]): r for t in soon for r in last[t]}
+    for i, r in sorted(want.items(), key=lambda x: x[1]["date_utc"], reverse=True):          # newest first, in case time runs out
+        if i not in xis and time.monotonic() - began < 480:
             try:
-                got = xi(get(f"{r['league']}/summary", event=r["id"]))
+                got = squads(get(f"{r['league']}/summary", event=i))
             except requests.RequestException as e:
-                failed.append(f"line-up {r['id']}: {e}")
+                failed.append(f"line-up {i}: {e}")
                 continue
             if got:
-                xis[str(r["id"])] = got
-    keep = {str(r["id"]) for r in last.values()}                 # only each club's latest game is shown
+                xis[i] = got
+    keep = {str(r["id"]) for rs in last.values() for r in rs}
     num = lambda v: "" if v is None else f"{v:g}" if isinstance(v, float) else v      # noqa: E731
     lines = [",".join(COLS)] + [",".join(str(num(r[c])) for c in COLS) for r in order]
     save(ROOT / "data/matches.csv", "\n".join(lines) + "\n")
     save(ROOT / "data/teams.json", json.dumps(teams, ensure_ascii=False, indent=0, sort_keys=True))
-    save(ROOT / "data/lineups.json", json.dumps({k: v for k, v in sorted(xis.items()) if k in keep}, ensure_ascii=False, separators=(",", ":")))
+    save(ROOT / "data/squads.json", json.dumps({k: v for k, v in sorted(xis.items()) if k in keep}, ensure_ascii=False, separators=(",", ":")))
     print(f"{len(rows)} matches, {len(failed)} requests failed", *failed, sep="\n")
 
 

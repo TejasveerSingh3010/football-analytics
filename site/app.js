@@ -97,17 +97,21 @@ addEventListener('error', e => {
 
 /* ---------- line-up status */
 const due = m => new Date(m.t) - D.leagues[m.lg].early * MIN;
+const SIGNS = {             /* a team sheet with a clock, a team sheet with a tick, a live dot */
+  pending: '<path d="M4 2.500h12v7M4 2.500v15h6M7 6.500h6M7 10h3"/><circle cx="15" cy="15" r="4"/><path d="M15 13v2l1.300 1"/>',
+  out: '<path d="M4 2.500h12v15H4zM7 6.500h6"/><path d="m7 12 2.200 2.200L13.500 10"/>', live: '<circle cx="10" cy="10" r="4.500" fill="currentColor"/>'};
+const sign = k => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">${SIGNS[k]}</svg>`;
 function status(m) {
   const now = Date.now(), ko = +new Date(m.t), L = live[m.id];
   if (L && L.state === 'post') return ['', 'Full time'];
   if (L && L.state === 'in') return ['live', `Live, ${L.clock}`];
-  if (xis[m.id] || (L && L.xi)) return ['out', 'Line-ups are out'];
+  if (xis[m.id] && now < ko) return ['out', 'Line-ups out'];
   if (now > ko + 125 * MIN) return ['', 'Finished'];
   if (now > ko) return ['live', 'Under way'];
-  if (now >= due(m)) return ['wait-xi', 'Waiting for line-ups'];
-  return ['', `Line-ups about ${time(due(m))}`];
+  return ['pending', 'Line-ups pending'];
 }
-const chip = m => { const [c, t] = status(m); return `<span class="st ${c}" data-st="${m.id}">${esc(t)}</span>`; };
+const chip = (m, short) => { const [c, t] = status(m), quiet = short && (c === 'pending' || c === 'out'); return `<span class="st ${c}" ${quiet ? `title="${t}"` : ''}>${c ? sign(c) : ''}<span class="${quiet ? 'skip' : ''}">${esc(t)}</span></span>`; };
+const key = '<p class="legend"><span class="st pending">' + sign('pending') + 'Line-ups pending</span><span class="st out">' + sign('out') + 'Line-ups out</span><span class="st live">' + sign('live') + 'Live</span></p>';
 const score = m => live[m.id] && live[m.id].state !== 'pre' ? live[m.id].score : null;
 
 /* ---------- front page */
@@ -117,7 +121,7 @@ function featured(ms) {        /* the day's four matches with the biggest fan fo
   const open = ms.filter(m => Date.now() < +new Date(m.t) + 125 * MIN);
   return (open.length ? open : ms).slice().sort((a, b) => b.big - a.big || (a.ph + a.pa || 99) - (b.ph + b.pa || 99)).slice(0, 4);
 }
-const slide = {id: null, off: false, rest: 0};
+const slide = {id: null, rest: 0};
 const track = () => document.getElementById('slides');
 const at = () => { const el = track(); return el ? Math.round(el.scrollLeft / el.clientWidth) : 0; };
 function goTo(i, smooth = true) { const el = track(); if (el) el.scrollTo({left: i * el.clientWidth, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'}); }
@@ -125,10 +129,10 @@ function dots() {
   const el = track(); if (!el) return; const i = at(); slide.id = el.children[i] && el.children[i].dataset.m;
   document.querySelectorAll('[data-slide]').forEach((b, k) => b.setAttribute('aria-current', k === i));
 }
-const slider = (big) => `<section class="feat" aria-roledescription="carousel" aria-label="Featured matches"><div class="feat-top"><h2>Featured matches</h2>${big.length > 1 ? `<div>${big.map((m, i) => `<button id="sl-${i}" data-slide="${i}" aria-label="${esc(T[m.h].short)} v ${esc(T[m.a].short)}"></button>`).join('')}<button id="sl-stop" data-stop aria-label="${slide.off ? 'Start sliding' : 'Stop sliding'}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${slide.off ? 'M4 2l10 6-10 6z' : 'M3 2h4v12H3zM9 2h4v12H9z'}"/></svg></button></div>` : ''}</div>
+const slider = (big) => `<section class="feat" aria-roledescription="carousel" aria-label="Featured matches"><div class="feat-top"><h2>Featured matches</h2>${big.length > 1 ? `<div>${big.map((m, i) => `<button id="sl-${i}" data-slide="${i}" aria-label="${esc(T[m.h].short)} v ${esc(T[m.a].short)}"></button>`).join('')}</div>` : ''}</div>
   <div id="slides" tabindex="-1">${big.map(m => `<div class="slide" data-m="${m.id}">${hero(m, true)}<div class="under"><p>${hook(m)}</p><span class="lgname">${esc(D.leagues[m.lg].name)}</span>${chip(m)}</div></div>`).join('')}</div></section>`;
 setInterval(() => {            /* move on every six seconds, unless someone is using it or it is out of sight */
-  const el = track(); if (!el || slide.off || document.hidden || Date.now() < slide.rest || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = track(); if (!el || document.hidden || Date.now() < slide.rest || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = el.parentElement, r = el.getBoundingClientRect(); if (r.bottom < 80 || box.matches(':hover') || box.contains(document.activeElement)) return;
   goTo((at() + 1) % el.children.length);
 }, 6000);
@@ -137,7 +141,7 @@ main.addEventListener('touchstart', e => { if (e.target.closest('#slides')) slid
 addEventListener('resize', () => { const el = track(); if (el) goTo([...el.children].findIndex(x => x.dataset.m === slide.id), false); });
 function hero(m, link) {
   const [h, a] = pair(m), s = score(m), tag = link ? 'a' : 'div', th = n => n ? `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'} in the table` : '';
-  const half = (c, k, id, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b>${esc(T[id].short)}</b><span>${th(p)}</span></div><i class="crest">${logo(id, c, 110, true)}</i></div>`;
+  const half = (c, k, id, p) => `<div class="half ${k}" style="background:#${c[0]};color:${on(c[0])}"><div><b style="--n:${Math.max(...[m.h, m.a].flatMap(t => T[t].short.split(/\s+/)).map(w => w.length))}">${esc(T[id].short)}</b><span>${th(p)}</span></div><i class="crest">${logo(id, c, 110, true)}</i></div>`;
   return `<${tag} class="hero" ${link ? `href="#match-${m.id}"` : ''}>${half(h, 'h', m.h, m.ph)}${half(a, 'a', m.a, m.pa)}<div class="mid"><time datetime="${m.t}">${s ? s.join('–') : time(m.t)}<small>${s ? esc(status(m)[1]) : date(m.t, {weekday: 'short', day: 'numeric', month: 'short'})}</small></time></div></${tag}>`;
 }
 function home() {
@@ -151,13 +155,13 @@ function home() {
   main.innerHTML = `<h1 class="skip">Football matches this week</h1>${slider(big)}
   <nav class="bar" aria-label="Day">${days.map(d => `<button id="d-${d}" data-day="${d}" aria-pressed="${d === sel.day}">${label(d)}<small>${date(ofDay(d)[0].t)}, ${ofDay(d).length} ${ofDay(d).length > 1 ? 'matches' : 'match'}</small></button>`).join('')}</nav>
   ${surest(all)}
-  <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${myRecord()}</div>
+  <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${key}${myRecord()}</div>
   ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}${settled()}`;
   goTo(Math.max(0, big.findIndex(m => String(m.id) === slide.id)), false); dots();
 }
 function row(m) {
   const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${logo(t, c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
-  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m)}</p>${chip(m)}</a>`;
+  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m)}</p>${chip(m, true)}</a>`;
 }
 
 /* ---------- match page */
@@ -186,13 +190,14 @@ function tableOf(m) {
   <button class="more" id="full" data-full>${sel.full ? 'Show fewer teams' : `Show all ${rows.length} teams`}</button>${L.note ? `<p class="key">${esc(L.note)}</p>` : ''}`;
 }
 const line = p => { p = (p || '').toUpperCase(); return p === 'G' ? 0 : /^(D|CD|RB|LB|SW|RWB|LWB)($|-)/.test(p) ? 1 : /^(F|ST|RF|LF|RCF|LCF|CF)($|-)/.test(p) ? 3 : 2; };
-const eleven = (t, c, ps, sub) => `<div><h3>${logo(t, c)}${esc(T[t].short)}</h3>${sub ? `<p style="margin:0 0 8px">${sub}</p>` : ''}${[0, 1, 2, 3].map(k => { const l = ps.filter(p => line(p[1]) === k); return l.length ? `<ul class="ln">${l.map(p => `<li>${kit(c, 30)}${esc(p[0].split(' ').length > 2 ? p[0].split(' ').slice(-2).join(' ') : p[0])}</li>`).join('')}</ul>` : ''; }).join('')}</div>`;
+const last = n => n.split(' ').length > 2 ? n.split(' ').slice(-2).join(' ') : n;
+const eleven = (t, c, ps, note = '') => `<div><h3>${logo(t, c)}${esc(T[t].short)}</h3>${[0, 1, 2, 3].map(k => { const l = ps.filter(p => p[1] === k); return l.length ? `<ul class="ln">${l.map(p => `<li>${kit(c, 30)}${esc(last(p[0]))}</li>`).join('')}</ul>` : ''; }).join('')}${note}</div>`;
 function lineups(m, [hc, ac]) {
   const X = xis[m.id];
   if (X) return `<h2>Line-ups</h2>${chip(m)}<div class="pitch">${eleven(m.h, hc, X.home)}${eleven(m.a, ac, X.away)}</div>`;
-  const now = Date.now(), ko = +new Date(m.t), old = [[m.h, hc], [m.a, ac]].filter(([t]) => T[t].xi);
-  const say = now > ko ? 'This match has kicked off.' : now >= due(m) ? (feedDown ? 'The line-up feed can’t be reached right now. This page keeps trying while it is open.' : 'They should be out any minute. This page checks again every three minutes.') : `That’s ${D.leagues[m.lg].early} minutes before kick-off. They show up here on their own.`;
-  return `<h2>Line-ups</h2>${chip(m)}<p>${say}</p>${old.length ? `<div class="pitch">${old.map(([t, c]) => eleven(t, c, T[t].xi.players, `Last time out, against ${esc(T[T[t].xi.opp].short)} on ${date(T[t].xi.date)}`)).join('')}</div>` : ''}`;
+  const best = [[m.h, hc], [m.a, ac]].filter(([t]) => T[t].xi), gone = t => T[t].xi.out.length ? `<p class="gone"><b>Out:</b> ${T[t].xi.out.map(([n, w]) => `${esc(last(n))} (${w})`).join(', ')}</p>` : '';
+  const head = `<h2>${best.length ? 'Strongest available XI' : 'Line-ups'}</h2>${chip(m)}`, say = Date.now() > +new Date(m.t) ? 'The confirmed line-ups can’t be loaded right now.' : 'The confirmed line-ups show up here as soon as they are out.';
+  return `${head}<p>${best.length ? `Our pick from each club’s last ${Math.max(...best.map(([t]) => T[t].xi.games))} league games. ` : ''}${say}</p>${best.length ? `<div class="pitch">${best.map(([t, c]) => eleven(t, c, T[t].xi.xi, gone(t))).join('')}</div>` : ''}`;
 }
 function match(m) {
   const cs = pair(m), L = D.leagues[m.lg];
@@ -233,7 +238,7 @@ async function teamsheets() {
   const cur = now(), on = D.matches.filter(m => near(m) && !xis[m.id] && Date.now() - (tried[m.id] || 0) > 3 * MIN && (cur ? m === cur : day(m.t) === sel.day && Date.now() < +new Date(m.t)));
   for (const m of on.slice(0, 16)) { tried[m.id] = Date.now(); try {
     const side = {};
-    for (const t of (await get(`${m.lg}/summary?event=${m.id}`)).rosters || []) side[t.homeAway] = (t.roster || []).filter(p => p.starter).map(p => [p.athlete.displayName, (p.position || {}).abbreviation]);
+    for (const t of (await get(`${m.lg}/summary?event=${m.id}`)).rosters || []) side[t.homeAway] = (t.roster || []).filter(p => p.starter).map(p => [p.athlete.displayName, line((p.position || {}).abbreviation)]);
     if ((side.home || []).length === 11 && (side.away || []).length === 11) xis[m.id] = side;
     feedDown = false;
   } catch { feedDown = true; break; } }
@@ -256,7 +261,6 @@ function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.slide) { slide.rest = Date.now() + 15e3; goTo(+b.dataset.slide); return; }
-  if ('stop' in b.dataset) { slide.off = !slide.off; draw(); document.getElementById('sl-stop').focus({preventScroll: true}); return; }
   if (b.dataset.vote) { vote(now(), +b.dataset.vote); return; }
   if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
   const y = scrollY, x = (document.querySelector('.bar') || {}).scrollLeft; draw(); scrollTo(0, y); if (x) document.querySelector('.bar').scrollLeft = x;
