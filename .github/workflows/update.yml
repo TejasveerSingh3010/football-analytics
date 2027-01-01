@@ -16,20 +16,20 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python pipeline/update.py
       - run: python pipeline/build.py
+      # Name each version of the page's files, so a browser never mixes an old script with a new page.
+      - run: |
+          V=$(cat site/app.js site/style.css site/config.js | sha256sum | cut -c1-10)
+          sed -i -E "s/(app\.js|config\.js|style\.css)(\?v=[a-z0-9]+)?\"/\1?v=$V\"/" site/index.html
+          grep -c "?v=$V" site/index.html
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data site/data.json
+          git add data site/data.json site/index.html
           git diff --cached --quiet || (git commit -m "Update matches" && git push)
       # A short question to the poll database, so a free project isn't paused in a quiet week.
       - run: |
           URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" site/config.js || true); KEY=$(sed -n "s/.*key: '\([^']*\)'.*/\1/p" site/config.js)
           [ -z "$URL" ] || curl -fsS "$URL/rest/v1/rpc/poll" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"m":1,"kick":"2027-01-01T00:00:00Z"}' || echo "::warning::The poll database did not answer"
-      # Name each version of the page's files, so a browser never mixes an old script with a new page.
-      - run: |
-          V=$(cat site/app.js site/style.css site/config.js | sha256sum | cut -c1-10)
-          sed -i -E "s/(app\.js|config\.js|style\.css)\"/\1?v=$V\"/" site/index.html
-          grep -c "?v=$V" site/index.html
       # The site goes public only after the repository variable PUBLISH is set to yes.
       - if: vars.PUBLISH == 'yes'
         uses: actions/upload-pages-artifact@v3
