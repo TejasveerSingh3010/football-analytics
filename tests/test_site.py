@@ -104,3 +104,20 @@ def test_predictions_never_see_the_future():
     at = ms[-100]["t"]
     a, b = predict.ratings(ms, at), predict.ratings([r for r in ms if r["t"] < at], at)
     assert dict(a["goals"]["att"]) == dict(b["goals"]["att"])
+
+
+def test_calls_are_logged_before_kick_off_and_marked_honestly(root):
+    (root / "data/calls.csv").unlink(missing_ok=True)
+    d = build.main(NOW)
+    assert d["calls"]["n"] == 0 and sum(len(m["calls"]) for m in d["matches"]) > 200
+    assert all(c[3] >= .82 for m in d["matches"] for c in m["calls"])
+    m = next(m for m in d["matches"] if m["lg"] == "eng.2" and any(c[0] == "corners" for c in m["calls"]) and any(c[0] == "cards" for c in m["calls"]))
+    rows = [dict(r) for r in csv.DictReader(open(root / "data/matches.csv"))]
+    for r in rows:
+        if int(r["id"]) == m["id"]:
+            r.update(status="FT", hg=3, ag=3, ch=20, ca=20, yh=0, ya=0, rh=0, ra=0, sth="", sta="")
+    with open(root / "data/matches.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
+    got = build.main(datetime.fromisoformat(m["t"]) + build.timedelta(hours=3))["calls"]["recent"][0]["calls"]
+    assert {c[0]: c[4] for c in got if c[0] in ("corners", "cards", "goals", "nolose")} == {c[0]: c[0] != "cards" for c in m["calls"] if c[0] != "target"}
+    assert not any(c[0] == "target" for c in got), "a stat that was not recorded is not counted either way"

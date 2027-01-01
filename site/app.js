@@ -47,6 +47,22 @@ function guess(m, cs) {
   <p class="three"><span>${esc(T[m.h].short)} win <b>${p[0]}%</b></span><span>Draw <b>${p[1]}%</b></span><span>${esc(T[m.a].short)} win <b>${p[2]}%</b></span></p>
   <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. In ${X.matches.toLocaleString()} past matches it had the right result ${pct(X.result)}% of the time and the exact score ${pct(X.score)}%.${R.n ? ` Since launch: ${R.right} of ${R.n} results right, ${R.exact} exact ${R.exact === 1 ? 'score' : 'scores'}.` : ''}</p></section>`;
 }
+/* ---------- likely calls */
+const words = ([k, s, n], h, a) => { const t = s == null ? '' : T[s ? a : h].short; return {nolose: `${t} to win or draw`, goals: s == null ? `${n} or more goals` : n === 1 ? `${t} to score` : `${t} to score ${n} or more`,
+  corners: s == null ? `${n} or more corners` : `${t} to win ${n} or more corners`, target: s == null ? `${n} or more shots on target` : `${t} to have ${n} or more shots on target`,
+  cards: s == null ? `${n} or more cards` : n === 1 ? `${t} to get a card` : `${t} to get ${n} or more cards`}[k]; };
+const shirts = (c, cs) => c[1] == null ? `<i class="two-kits">${kit(cs[0])}${kit(cs[1])}</i>` : kit(cs[c[1]]);
+const callsNote = () => { const R = D.calls, X = D.tested; return `We show things we think are at least 82% likely. ${R.n ? `So far ${R.right} of ${R.n} came right.` : `In a test on ${X.matches.toLocaleString()} past matches, ${Math.round(X.calls_right * 100)}% came right.`}`; };
+const likely = (m, cs) => m.calls.length ? `<section><h2>Likely to happen</h2><ul class="calls">${m.calls.map(c => `<li>${shirts(c, cs)}<span>${esc(words(c, m.h, m.a))}</span><b>${Math.round(c[3] * 100)}%</b></li>`).join('')}</ul><p class="key">${callsNote()}</p></section>` : '';
+function surest(all) {         /* the day's five surest, one per match and at most two of a kind */
+  const kinds = {}, used = {}, out = [];
+  for (const [m, c] of all.filter(m => Date.now() < +new Date(m.t)).flatMap(m => m.calls.map(c => [m, c])).sort((a, b) => b[1][3] - a[1][3])) {
+    if (used[m.id] || (kinds[c[0]] || 0) > 1 || out.length > 4) continue;
+    used[m.id] = 1; kinds[c[0]] = (kinds[c[0]] || 0) + 1; out.push([m, c]);
+  }
+  return out.length ? `<div class="lg"><h2>Surest calls</h2><ul class="calls">${out.map(([m, c]) => { const cs = pair(m); return `<li>${shirts(c, cs)}<a href="#match-${m.id}">${esc(words(c, m.h, m.a))}<small>${esc(T[m.h].short)} v ${esc(T[m.a].short)}, ${time(m.t)}</small></a><b>${Math.round(c[3] * 100)}%</b></li>`; }).join('')}</ul><p class="key">${callsNote()}</p></div>` : '';
+}
+const settled = () => D.calls.recent.length ? `<div class="lg"><h2>How our latest calls did</h2><ul class="done">${D.calls.recent.map(x => `<li><p>${esc(T[x.h].short)} <b>${x.s[0]}–${x.s[1]}</b> ${esc(T[x.a].short)} <small>${date(x.t)}</small></p><p>${x.calls.map(c => `<span class="${c[4] ? 'yes' : 'no'}"><b>${c[4] ? '✓' : '✗'}</b><span class="skip">${c[4] ? 'Right: ' : 'Wrong: '}</span>${esc(words(c, x.h, x.a))}</span>`).join('')}</p></li>`).join('')}</ul></div>` : '';
 function myRecord() {
   const done = Object.keys(picks).filter(i => i in D.results), ok = done.filter(i => D.results[i] === picks[i]).length;
   return done.length ? `<p class="key mine">Your picks: ${ok} of ${done.length} right</p>` : '';
@@ -102,8 +118,9 @@ function home() {
   main.innerHTML = `<h1 class="skip">Football matches this week</h1>${hero(big, true)}
   <div class="under"><p>${hook(big)}</p>${chip(big)}</div>
   <nav class="bar" aria-label="Day">${days.map(d => `<button id="d-${d}" data-day="${d}" aria-pressed="${d === sel.day}">${label(d)}<small>${date(ofDay(d)[0].t)}, ${ofDay(d).length} ${ofDay(d).length > 1 ? 'matches' : 'match'}</small></button>`).join('')}</nav>
+  ${surest(all)}
   <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${myRecord()}</div>
-  ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}`;
+  ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}${settled()}`;
 }
 function row(m) {
   const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${kit(c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
@@ -154,6 +171,7 @@ function match(m) {
    <section class="first" id="vote">${voting(m, cs)}</section>
    <section class="first"><h2>The short version</h2><div class="feel">${m.feel.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>
    ${guess(m, cs)}
+   ${likely(m, cs)}
    ${m.runs.length ? `<section><h2>Streaks going in</h2><ul class="runs">${m.runs.map(r => `<li>${kit(r.team === m.h ? cs[0] : cs[1], 30)}<span><b>${esc(T[r.team].short)}:</b> ${esc(r.text)}</span></li>`).join('')}</ul></section>` : ''}
    <section><h2>Last eight league games</h2><div class="form">${formRow(m.h, cs[0])}${formRow(m.a, cs[1])}</div><p class="key">Newest on the right, each team’s own goals first. Green is a win, red a defeat.</p></section>
    <section id="cmp"><h2>How they play</h2>${compare(m, cs)}</section>

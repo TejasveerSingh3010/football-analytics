@@ -12,7 +12,7 @@ from collections import defaultdict
 
 import numpy as np
 from scipy.optimize import minimize
-from scipy.stats import poisson
+from scipy.stats import nbinom, poisson
 
 GOALS, SHOTS = (365.0, 10.0), (120.0, 30.0)      # half-life in days, pull towards the average
 SHOT_SHARE, BALL, TOP = 0.3, 0.2, 11             # share of the forecast from shots; pull per 10 points of possession; highest score looked at
@@ -83,6 +83,68 @@ def scoreline(R, h, a):
     k = np.arange(TOP + 1)
     g = np.outer(poisson.pmf(k, x), poisson.pmf(k, y)) * _tau(k[:, None], k[None, :], x, y, R["rho"])
     return (g / g.sum()).tolist()
+
+
+COUNTS = {"corners": (("ch", "ca"), (240.0, 60.0)), "cards": (("kh", "ka"), (240.0, 30.0)), "target": (("sth", "sta"), (240.0, 30.0))}
+
+
+def count_ratings(rows, at):
+    """The same ratings for corners, cards and shots on target. These vary more than goals do, so each also gets its own spread."""
+    rows, out = [r for r in rows if r["t"] < at], {}
+    for name, ((x, y), (half, pull)) in COUNTS.items():
+        m = _fit([dict(r, kh=_add(r, "h"), ka=_add(r, "a")) for r in rows] if name == "cards" else rows, at, x, y, half, pull)
+        if m:
+            yh, ya, lh, la, w = m.pop("low")
+            v, e, k = np.r_[yh, ya], np.r_[lh, la], np.r_[w, w]
+            m["spread"] = max(1e-6, float((k * ((v - e) ** 2 - e)).sum() / (k * e ** 2).sum()))
+            out[name] = m
+    return out
+
+
+def _add(r, side):
+    return None if r["y" + side] is None else r["y" + side] + (r["r" + side] or 0)
+
+
+def calls(g, C, h, a):
+    """{call: chance} for things that can happen in a match. side 0 = home, 1 = away, None = both teams together."""
+    g, k = np.array(g), np.arange(TOP + 1)
+    i, j = k[:, None], k[None, :]
+    out = {("nolose", 0, 0): float((g * (i >= j)).sum()), ("nolose", 1, 0): float((g * (i <= j)).sum())}
+    for s, x in ((0, i), (1, j)):
+        for n in (1, 2):
+            out["goals", s, n] = float((g * (x >= n)).sum())
+    for n in (2, 3):
+        out["goals", None, n] = float((g * (i + j >= n)).sum())
+    for name, m in C.items():
+        n = np.arange(41)
+        p, q = (nbinom.pmf(n, 1 / m["spread"], 1 / (1 + m["spread"] * e)) for e in np.exp(_mean(m, h, a)))
+        both = np.convolve(p, q)
+        for least in {"corners": (6, 7, 8, 9), "cards": (2, 3, 4), "target": (5, 6, 7, 8)}[name]:
+            out[name, None, least] = float(1 - both[:least].sum())
+        for least in {"corners": (3, 4, 5), "cards": (1, 2), "target": (2, 3, 4, 5)}[name]:
+            out[name, 0, least], out[name, 1, least] = float(1 - p[:least].sum()), float(1 - q[:least].sum())
+    return out
+
+
+SURE = 0.82
+
+
+def sure(chances):
+    """What we show for a match: per kind, the boldest call that is still at least SURE likely. [(call, chance)], results and goals first."""
+    best = {}
+    for c, v in chances.items():
+        if v >= SURE and (c[0] not in best or v < best[c[0]][1]):
+            best[c[0]] = (c, v)
+    return [best[k] for k in ("nolose", "goals", "corners", "target", "cards") if k in best]
+
+
+def happened(call, r):
+    """Did it? None when that stat was not recorded."""
+    kind, side, n = call
+    if kind == "nolose":
+        return r["hg"] >= r["ag"] if side == 0 else r["ag"] >= r["hg"]
+    v = {"goals": (r["hg"], r["ag"]), "corners": (r["ch"], r["ca"]), "cards": (_add(r, "h"), _add(r, "a")), "target": (r["sth"], r["sta"])}[kind]
+    return None if None in v else (sum(v) if side is None else v[side]) >= n
 
 
 def summary(g):

@@ -148,6 +148,51 @@ def feel(m, home, away, pos, pts, avg, name):
 LOG = "id league kickoff home_id away_id made_at home draw away score_h score_a".split()
 
 
+CALL_LOG = "id league kickoff home_id away_id made_at kind side least chance".split()
+SIDES = {"home": 0, "away": 1, "": None}
+
+
+def log_calls(ms, coming, now):
+    """Likely calls for the coming matches, kept in data/calls.csv as they stood before kick-off. Returns ({id: calls}, record)."""
+    path, log = ROOT / "data/calls.csv", defaultdict(list)
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                log[int(r["id"])].append(r)
+    done = [r for r in ms if r["done"]]
+    for lg in {m["league"] for m in coming}:
+        rows = [r for r in done if r["league"] == lg]
+        R, C = predict.ratings(rows, now), predict.count_ratings(rows, now)
+        cur, played = max(r["season"] for r in rows), defaultdict(int)
+        for r in rows:
+            if r["season"] == cur:
+                played[r["home_id"]] += 1; played[r["away_id"]] += 1
+        for m in coming:
+            h, a = m["home_id"], m["away_id"]
+            if m["league"] != lg or m["t"] <= now or not R or min(played[h], played[a]) < MIN_GAMES:
+                continue
+            new = [dict(zip(CALL_LOG, [m["id"], lg, m["date_utc"], h, a, now.isoformat(timespec="minutes"), k, {0: "home", 1: "away", None: ""}[s], n, f"{v:.2f}"]))
+                   for (k, s, n), v in predict.sure(predict.calls(predict.scoreline(R, h, a), C, h, a))]
+            same = lambda x: [[str(c[k]) for k in CALL_LOG if k != "made_at"] for c in x]      # noqa: E731
+            if same(new) != same(log.get(m["id"], [])):
+                log[m["id"]] = new
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, CALL_LOG, lineterminator="\n"); w.writeheader()
+        w.writerows(c for cs in sorted((c for c in log.values() if c), key=lambda c: (c[0]["kickoff"], int(c[0]["id"]))) for c in cs)
+    res, n, right, recent, out = {r["id"]: r for r in done}, 0, 0, [], {}
+    for i, cs in log.items():
+        out[i] = [[c["kind"], SIDES[c["side"]], int(c["least"]), float(c["chance"])] for c in cs]
+        r = res.get(i)
+        if not r:
+            continue
+        hits = [predict.happened((c["kind"], SIDES[c["side"]], int(c["least"])), r) if datetime.fromisoformat(c["made_at"]) < r["t"] else None for c in cs]
+        if any(h is not None for h in hits):
+            n += sum(h is not None for h in hits); right += sum(h is True for h in hits)
+            recent.append({"t": r["date_utc"], "h": r["home_id"], "a": r["away_id"], "s": [int(r["hg"]), int(r["ag"])], "calls": [[*c, h] for c, h in zip(out[i], hits) if h is not None]})
+    recent.sort(key=lambda x: x["t"], reverse=True)
+    return out, {"n": n, "right": right, "recent": recent[:12]}
+
+
 def log_predictions(ms, coming, now):
     """Predict every coming match and keep the last prediction made before kick-off in data/predictions.csv. Returns ({id: prediction}, record)."""
     path = ROOT / "data/predictions.csv"
@@ -206,6 +251,7 @@ def main(now=None):
     out = {"built": now.isoformat(timespec="minutes"), "results_to": max(r["t"] for r in ms if r["done"]).isoformat(), "leagues": {}, "teams": {}, "matches": []}
     ctx = {}
     guess, out["record"] = log_predictions(ms, coming, now)
+    sure, out["calls"] = log_calls(ms, coming, now)
     out["tested"] = json.loads((ROOT / "data/backtest.json").read_text())
     out["results"] = {r["id"]: outcome(r) for r in ms if r["done"] and r["t"] > now - timedelta(days=45)}      # to mark visitors' own picks
     for lg, (title, land) in LEAGUES.items():
@@ -234,7 +280,7 @@ def main(now=None):
         now_h, now_a = ([g for g in log[t] if g["r"]["season"] == season[lg] and g["r"]["league"] == lg] for t in (h, a))
         h2h = [g["r"] for g in log[h] if g["opp"] == a]
         out["matches"].append({"id": m["id"], "lg": lg, "t": m["date_utc"], "h": h, "a": a, "ph": c["pos"].get(h), "pa": c["pos"].get(a),
-                               "guess": guess.get(m["id"]), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
+                               "guess": guess.get(m["id"]), "calls": sure.get(m["id"], []), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
                                "runs": [{"team": x["team"], "text": x["text"], "n": x["n"], "hits": x["hits"]} for x in runs],
                                "h2h": [[r["date_utc"], r["league"], r["home_id"], r["away_id"], int(r["hg"]), int(r["ag"])] for r in reversed(h2h)]})
         for t in (h, a):
@@ -251,7 +297,7 @@ def main(now=None):
                                "xi": {"date": last["date_utc"], "opp": last["away_id"] if last["home_id"] == t else last["home_id"],
                                       "players": xi["home" if last["home_id"] == t else "away"]} if xi else None}
     need = {x for m in out["matches"] for r in m["h2h"] for x in r[2:4]} | {f[1] for t in out["teams"].values() for f in t["form"]} | \
-           {t["xi"]["opp"] for t in out["teams"].values() if t["xi"]} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
+           {x[k] for x in out["calls"]["recent"] for k in "ha"} | {t["xi"]["opp"] for t in out["teams"].values() if t["xi"]} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
     for t in need - set(out["teams"]):
         out["teams"][t] = {"name": teams[str(t)]["name"], "short": name[t], "col": teams[str(t)]["colours"]}
     (ROOT / "site/data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
