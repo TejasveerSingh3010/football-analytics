@@ -195,7 +195,7 @@ const eleven = (t, c, ps, note = '') => `<div><h3>${logo(t, c)}${esc(T[t].short)
 function lineups(m, [hc, ac]) {
   const X = xis[m.id];
   if (X) return `<h2>Line-ups</h2>${chip(m)}<div class="pitch">${eleven(m.h, hc, X.home)}${eleven(m.a, ac, X.away)}</div>`;
-  const best = [[m.h, hc], [m.a, ac]].filter(([t]) => T[t].xi), gone = t => T[t].xi.out.length ? `<p class="gone"><b>Out:</b> ${T[t].xi.out.map(([n, w]) => `${esc(last(n))} (${w})`).join(', ')}</p>` : '';
+  const best = [[m.h, hc], [m.a, ac]].filter(([t]) => T[t].xi), gone = t => T[t].xi.out.length ? `<p class="gone"><b>Left out:</b> ${T[t].xi.out.map(([n, w]) => `${esc(last(n))} (${w})`).join(', ')}</p>` : '';
   const head = `<h2>${best.length ? 'Strongest available XI' : 'Line-ups'}</h2>${chip(m)}`, say = Date.now() > +new Date(m.t) ? 'The confirmed line-ups can’t be loaded right now.' : 'The confirmed line-ups show up here as soon as they are out.';
   return `${head}<p>${best.length ? `Our pick from each club’s last ${Math.max(...best.map(([t]) => T[t].xi.games))} league games. ` : ''}${say}</p>${best.length ? `<div class="pitch">${best.map(([t, c]) => eleven(t, c, T[t].xi.xi, gone(t))).join('')}</div>` : ''}`;
 }
