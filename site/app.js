@@ -166,8 +166,25 @@ function row(m) {
 
 /* ---------- match page */
 const NAMES = {gf: 'Goals scored', ga: 'Goals conceded', sot: 'Shots on target', pos: 'Possession', cor: 'Corners', yel: 'Yellow cards'};
-function formRow(t, c) {
-  return `<div><strong>${logo(t, c)}${esc(T[t].short)}</strong><ol>${T[t].form.map(([d, o, h, f, a]) => `<li class="g ${f > a ? 'w' : f < a ? 'l' : ''}" title="${esc(`${date(d)}, ${h ? 'home to' : 'away at'} ${T[o].name}: ${f}–${a}`)}">${f}–${a}<small>${esc(T[o].short.replace(/^(Al|AS|AC|FC|RB|St|C) /, '').slice(0, 3))}</small></li>`).join('')}</ol></div>`;
+const wdl = (f, a) => f > a ? 'W' : f < a ? 'L' : 'D', badge = (f, a) => `<i class="bd ${wdl(f, a)}">${wdl(f, a)}</i>`;
+const past = (t, h, a, x, y, mark = '') => `<li><time datetime="${t}">${date(t)}</time><span class="h ${x > y ? 'win' : ''}">${logo(h, T[h].col, 22)}${esc(T[h].short)}</span><b class="x">${x}</b><span class="a ${y > x ? 'win' : ''}">${logo(a, T[a].col, 22)}${esc(T[a].short)}</span><b class="y">${y}</b>${mark}</li>`;
+function record(m, cs) {       /* recent form and past meetings: one list at a time, picked with the buttons */
+  const tab = sel.rec || (m.h2h.length ? 'h2h' : 'h'), ids = [m.h, m.a], n = m.h2h.length;
+  const button = (k, t) => `<button id="r-${k}" data-rec="${k}" aria-pressed="${tab === k}">${esc(t)}</button>`;
+  const five = ids.map((t, i) => `<li><strong>${logo(t, cs[i])}${esc(T[t].short)}</strong><span>${T[t].form.slice(-5).map(g => badge(g[3], g[4])).join('') || 'No games yet'}</span></li>`).join('');
+  let body;
+  if (tab === 'h2h') {
+    const w = [0, 0, 0], goals = m.h2h.reduce((k, [, , h, , x, y]) => { w[x === y ? 1 : (x > y) === (h === m.h) ? 0 : 2]++; return k + x + y; }, 0), cols = [fill(cs[0]), '#8a93a3', fill(cs[1])];
+    body = n ? `<div class="tally"><p><b>${w[0]}</b>${esc(T[m.h].short)} won</p><p><b>${w[1]}</b>Drawn</p><p><b>${w[2]}</b>${esc(T[m.a].short)} won</p></div>
+    <div class="split3" aria-hidden="true">${w.map((k, i) => k ? `<i style="flex:${k};background:${cols[i]}"></i>` : '').join('')}</div>
+    <ul class="past">${m.h2h.map(([t, , h, a, x, y]) => past(t, h, a, x, y)).join('')}</ul><p class="key">${n === 1 ? 'Their only league meeting' : `Their ${n} league meetings`} since August 2023${n > 1 ? `, with ${(goals / n).toFixed(1)} goals a game` : ''}.</p>` : '<p class="key">They haven’t met in the league since August 2023.</p>';
+  } else {
+    const t = ids[tab === 'h' ? 0 : 1], home = tab === 'h' ? 1 : 0, where = home ? 'home' : 'away', list = T[t].form.filter(g => !sel.at || g[2] === home).slice(-8).reverse();
+    body = `<label class="only"><input type="checkbox" id="r-at" ${sel.at ? 'checked' : ''}>Only ${where} games</label>
+    ${list.length ? `<ul class="past">${list.map(([d, o, h, f, a]) => h ? past(d, t, o, f, a, badge(f, a)) : past(d, o, t, a, f, badge(f, a))).join('')}</ul><p class="key">${esc(T[t].short)}’s latest league games${sel.at ? (home ? ' at home' : ' away') : ''}, newest first.</p>` : `<p class="key">No league ${sel.at ? where + ' ' : ''}games to show yet.</p>`}`;
+  }
+  return `<h2>Form and head to head</h2><ul class="five">${five}</ul><p class="key">Last five league games, newest on the right.</p>
+  <div class="seg" role="group" aria-label="Which matches">${button('h2h', 'Head to head')}${button('h', T[m.h].short)}${button('a', T[m.a].short)}</div>${body}`;
 }
 function compare(m, [hc, ac]) {
   const v = sel.stat === 'venue', A = T[m.h].stats[v ? 'home' : 'all'], B = T[m.a].stats[v ? 'away' : 'all'], L = D.leagues[m.lg].avg, LA = L[v ? 'home' : 'all'], LB = L[v ? 'away' : 'all'];
@@ -202,21 +219,19 @@ function lineups(m, [hc, ac]) {
 function match(m) {
   const cs = pair(m), L = D.leagues[m.lg];
   document.title = `${T[m.h].short} v ${T[m.a].short}, Halfway Line`;
-  const wins = m.h2h.reduce((w, [, , h, , x, y]) => { x === y ? w[1]++ : w[(x > y) === (h === m.h) ? 0 : 2]++; return w; }, [0, 0, 0]);
   main.innerHTML = `<h1 class="skip">${esc(T[m.h].name)} v ${esc(T[m.a].name)}</h1><div><a class="back" href="#">All matches</a></div>${hero(m, false)}
   <div class="under"><p>${esc(L.name)}</p>${chip(m)}</div>
   <div class="two"><div>
    <section class="first" id="vote">${voting(m, cs)}</section>
+   <section class="first" id="rec">${record(m, cs)}</section>
    <section class="first"><h2>The short version</h2><div class="feel">${m.feel.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>
    ${guess(m, cs)}
    ${likely(m, cs)}
    ${m.runs.length ? `<section><h2>Streaks going in</h2><ul class="runs">${m.runs.map(r => `<li>${logo(r.team, r.team === m.h ? cs[0] : cs[1], 30)}<span><b>${esc(T[r.team].short)}:</b> ${esc(r.text)}</span></li>`).join('')}</ul></section>` : ''}
-   <section><h2>Last eight league games</h2><div class="form">${formRow(m.h, cs[0])}${formRow(m.a, cs[1])}</div><p class="key">Newest on the right, each team’s own goals first. Green is a win, red a defeat.</p></section>
    <section id="cmp"><h2>How they play</h2>${compare(m, cs)}</section>
    <section><h2>When their goals come</h2>${halves(m, cs)}<p class="key">League goals this season.</p></section>
   </div><div>
    <div class="xi" id="xi">${lineups(m, cs)}</div>
-   <section><h2>Past meetings</h2>${m.h2h.length ? `<p class="key" style="margin:-6px 0 8px">${esc(T[m.h].short)} won ${wins[0]}, ${esc(T[m.a].short)} won ${wins[2]}, ${wins[1]} drawn. League games since August 2023.</p><ul class="h2h">${m.h2h.map(([t, , h, a, x, y]) => `<li><time datetime="${t}">${date(t)}</time><span class="${x > y ? 'win' : ''}">${esc(T[h].short)}</span><b>${x}–${y}</b><span class="${y > x ? 'win' : ''}">${esc(T[a].short)}</span></li>`).join('')}</ul>` : '<p class="key">They haven’t met in the league since August 2023.</p>'}</section>
    <section id="tab"><h2>${esc(L.name)} table</h2>${tableOf(m)}</section>
   </div></div>`;
 }
@@ -262,13 +277,13 @@ main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.slide) { slide.rest = Date.now() + 15e3; goTo(+b.dataset.slide); return; }
   if (b.dataset.vote) { vote(now(), +b.dataset.vote); return; }
-  if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
+  if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.rec) sel.rec = b.dataset.rec; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
   const y = scrollY, x = (document.querySelector('.bar') || {}).scrollLeft; draw(); scrollTo(0, y); if (x) document.querySelector('.bar').scrollLeft = x;
   const again = document.getElementById(b.id); if (again) again.focus({preventScroll: true});
   tick();
 });
-main.addEventListener('change', e => { if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
-addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
+main.addEventListener('change', e => { if (e.target.id === 'r-at') { const y = scrollY; sel.at = e.target.checked; draw(); scrollTo(0, y); document.getElementById('r-at').focus({preventScroll: true}); } if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
+addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; sel.rec = null; sel.at = false; voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
 document.addEventListener('visibilitychange', () => D && tick());
 fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   D = d; T = d.teams;

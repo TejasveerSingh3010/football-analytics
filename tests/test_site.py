@@ -147,3 +147,13 @@ def test_strongest_available_eleven():
     off = [squad(red=(3,))] + [squad(out=(3,))] + [squad()] * 5
     assert who(off) == full - {"P3"} | {"P13"} and build.strongest(off)["out"] == [["P3", "sent off"]]
     assert [l for _, l in build.strongest([squad()] * 6)["xi"]].count(1) == 4 and build.strongest([squad()] * 2) is None
+
+
+def test_form_lists_match_the_raw_results(root):
+    """Each club's recent games, newest last, with enough home and away games to show either kind alone."""
+    d = build.main(NOW)
+    rows = sorted((r for r in csv.DictReader(open(root / "data/matches.csv")) if r["status"] == "FT"), key=lambda r: (r["date_utc"], int(r["id"])))
+    for t in {m[k] for m in d["matches"] for k in "ha"}:
+        mine = [r for r in rows if str(t) in (r["home_id"], r["away_id"])][-18:]
+        want = [[r["date_utc"], int(r["away_id"]), 1, int(float(r["hg"])), int(float(r["ag"]))] if r["home_id"] == str(t) else [r["date_utc"], int(r["home_id"]), 0, int(float(r["ag"])), int(float(r["hg"]))] for r in mine]
+        assert d["teams"][t]["form"] == want and all(str(g[1]) in map(str, d["teams"]) for g in want)

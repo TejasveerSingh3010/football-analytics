@@ -351,7 +351,7 @@ def main(now=None):
             part = {"all": gs, "home": [g for g in gs if g["home"]], "away": [g for g in gs if not g["home"]]}
             recent = [xis[str(g["r"]["id"])]["home" if g["home"] else "away"] for g in reversed(log[t][-GAMES:]) if str(g["r"]["id"]) in xis]
             out["teams"][t] = {"name": teams[str(t)]["name"], "short": name[t], "col": teams[str(t)]["colours"],
-                               "form": [[g["r"]["date_utc"], g["opp"], int(g["home"]), int(g["gf"]), int(g["ga"])] for g in log[t][-8:]],
+                               "form": [[g["r"]["date_utc"], g["opp"], int(g["home"]), int(g["gf"]), int(g["ga"])] for g in log[t][-18:]],
                                "stats": {w: {"n": len(v), **{k: mean([g[k] for g in v]) for k in STATS}} for w, v in part.items()},
                                "halves": [int(sum(g[k] for g in gs if k in g)) for k in ("f1", "f2", "a1", "a2")],
                                "xi": strongest(recent)}
