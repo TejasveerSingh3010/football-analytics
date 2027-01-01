@@ -1,0 +1,78 @@
+import csv, json, shutil
+from datetime import datetime, timezone
+import pytest
+from pipeline import build, update
+
+NOW = datetime(2027, 1, 1, 9, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    shutil.copytree(build.ROOT / "data", tmp_path / "data"); (tmp_path / "site").mkdir()
+    monkeypatch.setattr(build, "ROOT", tmp_path); monkeypatch.setattr(update, "ROOT", tmp_path)
+    return tmp_path
+
+
+def event(id=1, done=True, shots="10", score=("2", "1"), name="STATUS_FULL_TIME"):
+    goal = lambda t, m: {"scoringPlay": True, "team": {"id": t}, "clock": {"displayValue": m}}
+    side = lambda k, t, s: {"homeAway": k, "score": s, "team": {"id": t, "displayName": f"Club {t}", "shortDisplayName": f"C{t}", "color": "ff0000"},
+                            "statistics": [{"name": "totalShots", "displayValue": shots}, {"name": "wonCorners", "displayValue": "0"}]}
+    return {"id": str(id), "date": "2027-01-02T15:00Z", "season": {"year": 2026, "slug": "regular-season"},
+            "status": {"type": {"name": name if done else "STATUS_SCHEDULED", "completed": done, "state": "post" if done else "pre"}},
+            "competitions": [{"competitors": [side("home", "359", score[0]), side("away", "373", score[1])],
+                              "details": [goal("359", "45'+2'"), goal("373", "60'"), goal("359", "90'+1'"), {"yellowCard": True, "team": {"id": "373"}}] if done else []}]}
+
+
+def test_parse():
+    r, clubs = update.parse(event(), "eng.1")
+    assert (r["hg"], r["ag"], r["ht_h"], r["ht_a"], r["ya"], r["sh"]) == (2, 1, 1, 0, 1, 10)
+    assert r["ch"] is None, "0 corners for both sides means not collected"
+    assert update.parse(event(done=False), "eng.1")[0]["hg"] is None
+    assert update.parse(event(shots="0"), "eng.1")[0]["yh"] is None
+
+
+def test_update_replaces_a_fixture_with_its_result_and_adds_nothing_twice(root):
+    before = {r["id"] for r in csv.DictReader(open(root / "data/matches.csv"))}
+    fx = next(r for r in csv.DictReader(open(root / "data/matches.csv")) if r["league"] == "eng.1" and r["home_id"] == "359" and r["away_id"] == "373" and r["status"] == "NS")
+    get = lambda path, **k: {"events": [event(int(fx["id"]))]} if path == "eng.1/scoreboard" else {}
+    update.main(get, NOW); update.main(get, NOW)
+    after = {r["id"]: r for r in csv.DictReader(open(root / "data/matches.csv"))}
+    assert set(after) == before and after[fx["id"]]["status"] == "FT" and after[fx["id"]]["hg"] == "2"
+    build.main(NOW)
+
+
+def test_nothing_saved_when_the_feed_is_down(root):
+    old = (root / "data/matches.csv").read_bytes()
+    def get(*a, **k): raise update.requests.ConnectionError("down")
+    with pytest.raises(SystemExit):
+        update.main(get, NOW)
+    assert (root / "data/matches.csv").read_bytes() == old
+
+
+def test_every_claim_matches_the_raw_results(root):
+    """Count each streak again straight from the file, without build.py's helpers."""
+    d = build.main(NOW)
+    rows = [r for r in csv.DictReader(open(root / "data/matches.csv")) if r["status"] == "FT"]
+    rows.sort(key=lambda r: (r["date_utc"], int(r["id"])), reverse=True)
+    checked = 0
+    for m in d["matches"]:
+        for x in m["runs"]:
+            t, txt = str(x["team"]), x["text"]
+            venue = "home" if "home league" in txt or "at home" in txt else "away" if "away league" in txt or "away from" in txt else None
+            gs = [r for r in rows if t in (r["home_id"], r["away_id"]) and (venue is None or r[venue + "_id"] == t)][:x["n"]]
+            hits = 0
+            for r in gs:
+                f, a = (float(r["hg"]), float(r["ag"])) if r["home_id"] == t else (float(r["ag"]), float(r["hg"]))
+                hits += (a == 0 if "clean sheet" in txt else f > 0 and a > 0 if "both teams" in txt else f + a >= 3 if "3 or more" in txt else a > 0 if "conceded" in txt else
+                         f == 0 if "no goal" in txt else f > 0 if "scored" in txt else f >= a if "unbeaten" in txt else f <= a if "without a win" in txt else f > a if "won" in txt else f < a)
+            assert hits == x["hits"] and str(x["n"]) in txt, (txt, hits)
+            checked += 1
+    assert checked > 100
+
+
+def test_no_betting_words_on_the_site(root):
+    import re
+    build.main(NOW)
+    site = build.Path(build.__file__).parent.parent / "site"
+    text = " ".join((site / f).read_text() for f in ("index.html", "app.js")) + json.dumps([[m["feel"], m["runs"]] for m in json.load(open(root / "site/data.json"))["matches"]])
+    assert not re.search(r"\b(bets?|betting|odds|stake|bookmaker|tips?|wager|over 2\.5|btts|handicap)\b", text, re.I)

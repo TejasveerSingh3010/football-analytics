@@ -1,0 +1,28 @@
+name: Update matches
+on:
+  schedule: [{cron: "23 1,5,9,13,17,21 * * *"}]
+  workflow_dispatch:
+concurrency: update
+permissions: {contents: write, pages: write, id-token: write}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python pipeline/update.py
+      - run: python pipeline/build.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site/data.json
+          git diff --cached --quiet || (git commit -m "Update matches" && git push)
+      # The site goes public only after the repository variable PUBLISH is set to yes.
+      - if: vars.PUBLISH == 'yes'
+        uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - if: vars.PUBLISH == 'yes'
+        uses: actions/deploy-pages@v4

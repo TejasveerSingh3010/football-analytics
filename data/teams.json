@@ -1,0 +1,2106 @@
+{
+"83": {
+"colours": [
+"990000",
+"fce38a"
+],
+"name": "Barcelona",
+"short": "Barcelona"
+},
+"84": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Mallorca",
+"short": "Mallorca"
+},
+"85": {
+"colours": [
+"6cace4",
+"004996"
+],
+"name": "Celta Vigo",
+"short": "Celta Vigo"
+},
+"86": {
+"colours": [
+"ffffff",
+"1b4d3e"
+],
+"name": "Real Madrid",
+"short": "Real Madrid"
+},
+"87": {
+"colours": [
+"ffffff",
+"3b6c1a"
+],
+"name": "Racing Santander",
+"short": "Racing"
+},
+"88": {
+"colours": [
+"3366cc",
+"c8142f"
+],
+"name": "Espanyol",
+"short": "Espanyol"
+},
+"89": {
+"colours": [
+"3366cc",
+"000000"
+],
+"name": "Real Sociedad",
+"short": "Real Sociedad"
+},
+"90": {
+"colours": [
+"3366cc",
+"000000"
+],
+"name": "Deportivo",
+"short": "Deportivo"
+},
+"92": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Real Oviedo",
+"short": "Real Oviedo"
+},
+"93": {
+"colours": [
+"c8142f",
+"000000"
+],
+"name": "Athletic Club",
+"short": "Athletic"
+},
+"94": {
+"colours": [
+"ffffff",
+"ff6f00"
+],
+"name": "Valencia",
+"short": "Valencia"
+},
+"95": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Real Valladolid",
+"short": "Valladolid"
+},
+"96": {
+"colours": [
+"0000ff",
+"ffc0cb"
+],
+"name": "Alavés",
+"short": "Alavés"
+},
+"97": {
+"colours": [
+"cd0000",
+"ffffff"
+],
+"name": "Osasuna",
+"short": "Osasuna"
+},
+"98": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Las Palmas",
+"short": "Las Palmas"
+},
+"99": {
+"colours": [
+"b9e8f0",
+"d19ca4"
+],
+"name": "Málaga",
+"short": "Málaga"
+},
+"101": {
+"colours": [
+"ffffff",
+"cd0000"
+],
+"name": "Rayo Vallecano",
+"short": "Rayo"
+},
+"102": {
+"colours": [
+"ffff00",
+"6cace4"
+],
+"name": "Villarreal",
+"short": "Villarreal"
+},
+"103": {
+"colours": [
+"e4002b",
+"ffffff"
+],
+"name": "AC Milan",
+"short": "Milan"
+},
+"104": {
+"colours": [
+"990a2c",
+"f5f3e5"
+],
+"name": "AS Roma",
+"short": "AS Roma"
+},
+"105": {
+"colours": [
+"1157bf",
+"ffffff"
+],
+"name": "Atalanta",
+"short": "Atalanta"
+},
+"107": {
+"colours": [
+"04043d",
+"ffffff"
+],
+"name": "Bologna",
+"short": "Bologna"
+},
+"109": {
+"colours": [
+"4c1d84",
+"ffffff"
+],
+"name": "Fiorentina",
+"short": "Fiorentina"
+},
+"110": {
+"colours": [
+"00239c",
+"ffffff"
+],
+"name": "Internazionale",
+"short": "Inter Milan"
+},
+"111": {
+"colours": [
+"000000",
+"e8a2b0"
+],
+"name": "Juventus",
+"short": "Juventus"
+},
+"112": {
+"colours": [
+"74bde7",
+"ffffff"
+],
+"name": "Lazio",
+"short": "Lazio"
+},
+"113": {
+"colours": [
+"fced0b",
+"08305d"
+],
+"name": "Lecce",
+"short": "Lecce"
+},
+"114": {
+"colours": [
+"0677d2",
+"ffffff"
+],
+"name": "Napoli",
+"short": "Napoli"
+},
+"115": {
+"colours": [
+"19161d",
+"ffdd30"
+],
+"name": "Parma",
+"short": "Parma"
+},
+"118": {
+"colours": [
+"19161d",
+"0f1c3f"
+],
+"name": "Udinese",
+"short": "Udinese"
+},
+"119": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Hellas Verona",
+"short": "Verona"
+},
+"121": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "VfL Bochum",
+"short": "Bochum"
+},
+"122": {
+"colours": [
+"ffffff",
+"da0308"
+],
+"name": "FC Cologne",
+"short": "Cologne"
+},
+"124": {
+"colours": [
+"ffee00",
+"272726"
+],
+"name": "Borussia Dortmund",
+"short": "Dortmund"
+},
+"125": {
+"colours": [
+"ffffff",
+"272726"
+],
+"name": "Eintracht Frankfurt",
+"short": "Frankfurt"
+},
+"126": {
+"colours": [
+"da0308",
+"ffffff"
+],
+"name": "SC Freiburg",
+"short": "Freiburg"
+},
+"127": {
+"colours": [
+"1a26af",
+"1a1a1a"
+],
+"name": "Hamburg SV",
+"short": "Hamburg"
+},
+"131": {
+"colours": [
+"da0308",
+"f9fbfc"
+],
+"name": "Bayer Leverkusen",
+"short": "Leverkusen"
+},
+"132": {
+"colours": [
+"dc052d",
+"1a1a1a"
+],
+"name": "Bayern Munich",
+"short": "Bayern"
+},
+"133": {
+"colours": [
+"0000dd",
+"ffffff"
+],
+"name": "Schalke 04",
+"short": "Schalke"
+},
+"134": {
+"colours": [
+"ffffff",
+"da0308"
+],
+"name": "VfB Stuttgart",
+"short": "Stuttgart"
+},
+"137": {
+"colours": [
+"03915c",
+"ffffff"
+],
+"name": "Werder Bremen",
+"short": "Bremen"
+},
+"138": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "VfL Wolfsburg",
+"short": "Wolfsburg"
+},
+"139": {
+"colours": [
+"df1b27",
+"4d6286"
+],
+"name": "Ajax Amsterdam",
+"short": "Ajax"
+},
+"140": {
+"colours": [
+"ef2f24",
+"ffffff"
+],
+"name": "AZ Alkmaar",
+"short": "AZ Alkmaar"
+},
+"141": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "NAC Breda",
+"short": "NAC Breda"
+},
+"142": {
+"colours": [
+"ef2f24",
+"000000"
+],
+"name": "Feyenoord Rotterdam",
+"short": "Feyenoord"
+},
+"143": {
+"colours": [
+"fcee33",
+"ffffff"
+],
+"name": "Fortuna Sittard",
+"short": "Fortuna"
+},
+"145": {
+"colours": [
+"ffffff",
+"30565c"
+],
+"name": "FC Groningen",
+"short": "FC Groningen"
+},
+"146": {
+"colours": [
+"003eff",
+"1a316b"
+],
+"name": "Heerenveen",
+"short": "Heerenveen"
+},
+"147": {
+"colours": [
+"ef2f24",
+"84aee7"
+],
+"name": "NEC Nijmegen",
+"short": "NEC"
+},
+"148": {
+"colours": [
+"ef2f24",
+"000000"
+],
+"name": "PSV Eindhoven",
+"short": "PSV"
+},
+"151": {
+"colours": [
+"f31522",
+"84aee7"
+],
+"name": "Sparta Rotterdam",
+"short": "Sparta"
+},
+"152": {
+"colours": [
+"f31522",
+"9df9f7"
+],
+"name": "FC Twente",
+"short": "FC Twente"
+},
+"153": {
+"colours": [
+"f31522",
+"1a316b"
+],
+"name": "FC Utrecht",
+"short": "FC Utrecht"
+},
+"154": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Vitesse",
+"short": "Vitesse"
+},
+"155": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "RKC Waalwijk",
+"short": "RKC Waalwijk"
+},
+"156": {
+"colours": [
+"1a316b",
+"96c0df"
+],
+"name": "Willem II",
+"short": "Willem II"
+},
+"160": {
+"colours": [
+"011f68",
+"ffffff"
+],
+"name": "Paris Saint-Germain",
+"short": "PSG"
+},
+"165": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Nantes",
+"short": "Nantes"
+},
+"166": {
+"colours": [
+"c2051b",
+"e2d3d7"
+],
+"name": "Lille",
+"short": "Lille"
+},
+"167": {
+"colours": [
+"ffffff",
+"1a1a1a"
+],
+"name": "Lyon",
+"short": "Lyon"
+},
+"169": {
+"colours": [
+"ef2f24",
+"ffffff"
+],
+"name": "Stade Rennais",
+"short": "Rennes"
+},
+"170": {
+"colours": [
+"0000bf",
+"fafafc"
+],
+"name": "Troyes",
+"short": "Troyes"
+},
+"172": {
+"colours": [
+"ffffff",
+"1a1a1a"
+],
+"name": "AJ Auxerre",
+"short": "Auxerre"
+},
+"174": {
+"colours": [
+"e91514",
+"004c37"
+],
+"name": "AS Monaco",
+"short": "Monaco"
+},
+"175": {
+"colours": [
+"e91514",
+"004c37"
+],
+"name": "Lens",
+"short": "Lens"
+},
+"176": {
+"colours": [
+"ffffff",
+"011f68"
+],
+"name": "Marseille",
+"short": "Marseille"
+},
+"177": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Metz",
+"short": "Metz"
+},
+"178": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Saint-Étienne",
+"short": "St. Étienne"
+},
+"179": {
+"colours": [
+"560080",
+"ffff00"
+],
+"name": "Toulouse",
+"short": "Toulouse"
+},
+"180": {
+"colours": [
+"0000bf",
+"ffffff"
+],
+"name": "Strasbourg",
+"short": "Strasbourg"
+},
+"239": {
+"colours": [
+"9f0000",
+"ffffff"
+],
+"name": "Torino",
+"short": "Torino"
+},
+"243": {
+"colours": [
+"ffffff",
+"d81022"
+],
+"name": "Sevilla",
+"short": "Sevilla"
+},
+"244": {
+"colours": [
+"288a00",
+"0a422d"
+],
+"name": "Real Betis",
+"short": "Betis"
+},
+"250": {
+"colours": [
+"000000",
+"10d5f8"
+],
+"name": "St Mirren",
+"short": "St Mirren"
+},
+"251": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Ross County",
+"short": "Ross County"
+},
+"254": {
+"colours": [
+"000099",
+"c60000"
+],
+"name": "Falkirk",
+"short": "Falkirk"
+},
+"256": {
+"colours": [
+"009921",
+"f9e900"
+],
+"name": "Celtic",
+"short": "Celtic"
+},
+"257": {
+"colours": [
+"0046ff",
+"ffffff"
+],
+"name": "Rangers",
+"short": "Rangers"
+},
+"258": {
+"colours": [
+"009f00",
+"ffffff"
+],
+"name": "Hibernian",
+"short": "Hibernian"
+},
+"259": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Livingston",
+"short": "Livingston"
+},
+"260": {
+"colours": [
+"0046ff",
+"babbbf"
+],
+"name": "Kilmarnock",
+"short": "Kilmarnock"
+},
+"261": {
+"colours": [
+"000040",
+"ffffff"
+],
+"name": "Dundee",
+"short": "Dundee"
+},
+"262": {
+"colours": [
+"8e003b",
+"ead6b7"
+],
+"name": "Heart of Midlothian",
+"short": "Hearts"
+},
+"263": {
+"colours": [
+"c8142f",
+"f9e900"
+],
+"name": "Aberdeen",
+"short": "Aberdeen"
+},
+"264": {
+"colours": [
+"ff621a",
+"009f00"
+],
+"name": "Dundee United",
+"short": "Dundee Utd"
+},
+"266": {
+"colours": [
+"f7aa25",
+"535e64"
+],
+"name": "Motherwell",
+"short": "Motherwell"
+},
+"267": {
+"colours": [
+"0046ff",
+"9e0000"
+],
+"name": "St Johnstone",
+"short": "St Johnstone"
+},
+"268": {
+"colours": [
+"ffffff",
+"03915c"
+],
+"name": "Borussia Mönchengladbach",
+"short": "Gladbach"
+},
+"270": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "St. Pauli",
+"short": "St. Pauli"
+},
+"273": {
+"colours": [
+"f46100",
+"1a1a1a"
+],
+"name": "Lorient",
+"short": "Lorient"
+},
+"274": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Montpellier",
+"short": "Montpellier"
+},
+"301": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Luton Town",
+"short": "Luton"
+},
+"306": {
+"colours": [
+"f28800",
+"ffffff"
+],
+"name": "Hull City",
+"short": "Hull"
+},
+"307": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Plymouth Argyle",
+"short": "Plymouth"
+},
+"311": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Oxford United",
+"short": "Oxford Utd"
+},
+"314": {
+"colours": [
+"c8142f",
+"c6d4db"
+],
+"name": "Lincoln City",
+"short": "Lincoln City"
+},
+"318": {
+"colours": [
+"ffffff",
+"1d428a"
+],
+"name": "Swansea City",
+"short": "Swansea"
+},
+"331": {
+"colours": [
+"0606fa",
+"005f60"
+],
+"name": "Brighton & Hove Albion",
+"short": "Brighton"
+},
+"333": {
+"colours": [
+"f42727",
+"ffffff"
+],
+"name": "Bristol City",
+"short": "Bristol City"
+},
+"334": {
+"colours": [
+"0000d4",
+"1a1a1a"
+],
+"name": "Queens Park Rangers",
+"short": "QPR"
+},
+"335": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Huddersfield Town",
+"short": "Huddersfield"
+},
+"336": {
+"colours": [
+"f42727",
+"1a1a1a"
+],
+"name": "Stoke City",
+"short": "Stoke"
+},
+"337": {
+"colours": [
+"f42727",
+"0f1c3f"
+],
+"name": "Brentford",
+"short": "Brentford"
+},
+"347": {
+"colours": [
+"0000fa",
+"c6d4db"
+],
+"name": "Cardiff City",
+"short": "Cardiff"
+},
+"349": {
+"colours": [
+"f42727",
+"b57edc"
+],
+"name": "AFC Bournemouth",
+"short": "Bournemouth"
+},
+"352": {
+"colours": [
+"c8142f",
+"ffffff"
+],
+"name": "Wrexham",
+"short": "Wrexham"
+},
+"357": {
+"colours": [
+"ffffff",
+"ffcd00"
+],
+"name": "Leeds United",
+"short": "Leeds"
+},
+"358": {
+"colours": [
+"ffffff",
+"1a1a1a"
+],
+"name": "Bolton Wanderers",
+"short": "Bolton"
+},
+"359": {
+"colours": [
+"e20520",
+"003399"
+],
+"name": "Arsenal",
+"short": "Arsenal"
+},
+"360": {
+"colours": [
+"da020e",
+"4169e1"
+],
+"name": "Manchester United",
+"short": "Man Utd"
+},
+"361": {
+"colours": [
+"000000",
+"0b1b3d"
+],
+"name": "Newcastle United",
+"short": "Newcastle"
+},
+"362": {
+"colours": [
+"660e36",
+"000000"
+],
+"name": "Aston Villa",
+"short": "Aston Villa"
+},
+"363": {
+"colours": [
+"144992",
+"ffffff"
+],
+"name": "Chelsea",
+"short": "Chelsea"
+},
+"364": {
+"colours": [
+"d11317",
+"ffffff"
+],
+"name": "Liverpool",
+"short": "Liverpool"
+},
+"365": {
+"colours": [
+"0000fa",
+"1a1a1a"
+],
+"name": "Blackburn Rovers",
+"short": "Blackburn"
+},
+"366": {
+"colours": [
+"eb172b",
+"ffb6c1"
+],
+"name": "Sunderland",
+"short": "Sunderland"
+},
+"367": {
+"colours": [
+"ffffff",
+"0b1426"
+],
+"name": "Tottenham Hotspur",
+"short": "Spurs"
+},
+"368": {
+"colours": [
+"0606fa",
+"ffffff"
+],
+"name": "Everton",
+"short": "Everton"
+},
+"369": {
+"colours": [
+"f42727",
+"87cced"
+],
+"name": "Middlesbrough",
+"short": "Boro"
+},
+"370": {
+"colours": [
+"ffffff",
+"cc0000"
+],
+"name": "Fulham",
+"short": "Fulham"
+},
+"371": {
+"colours": [
+"7c2c3b",
+"f1e7e0"
+],
+"name": "West Ham United",
+"short": "West Ham"
+},
+"372": {
+"colours": [
+"c8142f",
+"020202"
+],
+"name": "Charlton Athletic",
+"short": "Charlton"
+},
+"373": {
+"colours": [
+"0000fa",
+"f5f2dc"
+],
+"name": "Ipswich Town",
+"short": "Ipswich"
+},
+"374": {
+"colours": [
+"ffffff",
+"abebc5"
+],
+"name": "Derby County",
+"short": "Derby"
+},
+"375": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Leicester City",
+"short": "Leicester"
+},
+"376": {
+"colours": [
+"ed1a3b",
+"f1ee13"
+],
+"name": "Southampton",
+"short": "Southampton"
+},
+"379": {
+"colours": [
+"6c1d45",
+"00ffff"
+],
+"name": "Burnley",
+"short": "Burnley"
+},
+"380": {
+"colours": [
+"fdb913",
+"32a8dd"
+],
+"name": "Wolverhampton Wanderers",
+"short": "Wolves"
+},
+"381": {
+"colours": [
+"ffff00",
+"1d428a"
+],
+"name": "Norwich City",
+"short": "Norwich City"
+},
+"382": {
+"colours": [
+"99c5ea",
+"000000"
+],
+"name": "Manchester City",
+"short": "Man City"
+},
+"383": {
+"colours": [
+"091453",
+"ffff00"
+],
+"name": "West Bromwich Albion",
+"short": "West Brom"
+},
+"384": {
+"colours": [
+"0202fb",
+"000000"
+],
+"name": "Crystal Palace",
+"short": "C Palace"
+},
+"385": {
+"colours": [
+"0000fa",
+"1a1a1a"
+],
+"name": "Portsmouth",
+"short": "Portsmouth"
+},
+"388": {
+"colours": [
+"87cced",
+"ffffff"
+],
+"name": "Coventry City",
+"short": "Coventry"
+},
+"391": {
+"colours": [
+"091453",
+"007066"
+],
+"name": "Millwall",
+"short": "Millwall"
+},
+"392": {
+"colours": [
+"0000fa",
+"fe5442"
+],
+"name": "Birmingham City",
+"short": "Birmingham"
+},
+"393": {
+"colours": [
+"c8102e",
+"1b3624"
+],
+"name": "Nottingham Forest",
+"short": "Nottm Forest"
+},
+"394": {
+"colours": [
+"ffffff",
+"87cced"
+],
+"name": "Preston North End",
+"short": "Preston"
+},
+"395": {
+"colours": [
+"ffff00",
+"1d428a"
+],
+"name": "Watford",
+"short": "Watford"
+},
+"398": {
+"colours": [
+"f42727",
+"1d428a"
+],
+"name": "Sheffield United",
+"short": "Sheffield Utd"
+},
+"399": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Sheffield Wednesday",
+"short": "Sheffield Wed"
+},
+"402": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Rotherham United",
+"short": "Rotherham"
+},
+"437": {
+"colours": [
+"0000dd",
+"ffa000"
+],
+"name": "FC Porto",
+"short": "FC Porto"
+},
+"441": {
+"colours": [
+"695196",
+"fafafc"
+],
+"name": "Anderlecht",
+"short": "Anderlecht"
+},
+"552": {
+"colours": [
+"008222",
+"01e5db"
+],
+"name": "Maritimo",
+"short": "Maritimo"
+},
+"559": {
+"colours": [
+"cc272e",
+"cccccc"
+],
+"name": "Standard Liege",
+"short": "Standard Liege"
+},
+"570": {
+"colours": [
+"0081ff",
+"ffffff"
+],
+"name": "Club Brugge",
+"short": "Club Brugge"
+},
+"598": {
+"colours": [
+"da0308",
+"d4d4d4"
+],
+"name": "1. FC Union Berlin",
+"short": "Union Berlin"
+},
+"606": {
+"colours": [
+"005bd2",
+"fffb00"
+],
+"name": "KVC Westerlo",
+"short": "Westerlo"
+},
+"793": {
+"colours": [
+"ffac1c",
+"ffffff"
+],
+"name": "Al Shabab",
+"short": "Al Shabab"
+},
+"817": {
+"colours": [
+"f7f316",
+"1c31ce"
+],
+"name": "Al Nassr",
+"short": "Al Nassr"
+},
+"929": {
+"colours": [
+"1c31ce",
+"e3e4ed"
+],
+"name": "Al Hilal",
+"short": "Al Hilal"
+},
+"936": {
+"colours": [
+"f8ea2c",
+"000000"
+],
+"name": "Sint-Truidense",
+"short": "Sint-Truidense"
+},
+"938": {
+"colours": [
+"0000ff",
+"cccccc"
+],
+"name": "Racing Genk",
+"short": "Genk"
+},
+"991": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Beerschot",
+"short": "Beerschot"
+},
+"1068": {
+"colours": [
+"ca3624",
+"000000"
+],
+"name": "Atlético Madrid",
+"short": "Atlético"
+},
+"1538": {
+"colours": [
+"c8142f",
+"000000"
+],
+"name": "Levante",
+"short": "Levante"
+},
+"1929": {
+"colours": [
+"ca281d",
+"1a1a1a"
+],
+"name": "Benfica",
+"short": "Benfica"
+},
+"2250": {
+"colours": [
+"008127",
+"ffffff"
+],
+"name": "Sporting CP",
+"short": "Sporting"
+},
+"2256": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Boavista",
+"short": "Boavista"
+},
+"2276": {
+"colours": [
+"ffff00",
+"000000"
+],
+"name": "Al Ittihad",
+"short": "Al Ittihad"
+},
+"2502": {
+"colours": [
+"ef2f24",
+"e2d3d7"
+],
+"name": "Nice",
+"short": "Nice"
+},
+"2565": {
+"colours": [
+"0000d4",
+"000000"
+],
+"name": "PEC Zwolle",
+"short": "PEC Zwolle"
+},
+"2566": {
+"colours": [
+"000000",
+"b41226"
+],
+"name": "Excelsior",
+"short": "Excelsior"
+},
+"2572": {
+"colours": [
+"4169e1",
+"ffffff"
+],
+"name": "Como",
+"short": "Como"
+},
+"2574": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Empoli",
+"short": "Empoli"
+},
+"2697": {
+"colours": [
+"d62b11",
+"d62b11"
+],
+"name": "Le Mans",
+"short": "Le Mans"
+},
+"2726": {
+"colours": [
+"307b64",
+"a0ffe5"
+],
+"name": "ADO Den Haag",
+"short": "ADO Den Haag"
+},
+"2727": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "FC Volendam",
+"short": "FC Volendam"
+},
+"2922": {
+"colours": [
+"0000ff",
+"7f1734"
+],
+"name": "Getafe",
+"short": "Getafe"
+},
+"2925": {
+"colours": [
+"282846",
+"ffffff"
+],
+"name": "Cagliari",
+"short": "Cagliari"
+},
+"2950": {
+"colours": [
+"da0308",
+"000055"
+],
+"name": "Mainz",
+"short": "Mainz"
+},
+"2994": {
+"colours": [
+"de1f26",
+"2b6a36"
+],
+"name": "Braga",
+"short": "Braga"
+},
+"3171": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Clermont Foot",
+"short": "Clermont Foot"
+},
+"3236": {
+"colours": [
+"011f68",
+"ededed"
+],
+"name": "Le Havre AC",
+"short": "Le Havre AC"
+},
+"3240": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Salernitana",
+"short": "Salernitana"
+},
+"3243": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Stade de Reims",
+"short": "Reims"
+},
+"3263": {
+"colours": [
+"08305d",
+"ffffff"
+],
+"name": "Genoa",
+"short": "Genoa"
+},
+"3307": {
+"colours": [
+"0000dd",
+"ffffff"
+],
+"name": "SC Paderborn 07",
+"short": "Paderborn"
+},
+"3472": {
+"colours": [
+"000000",
+"000099"
+],
+"name": "C.D. Nacional",
+"short": "Nacional"
+},
+"3610": {
+"colours": [
+"048a28",
+"cccccc"
+],
+"name": "Cercle Brugge KSV",
+"short": "Cercle Brugge"
+},
+"3611": {
+"colours": [
+"0000ff",
+"ffffff"
+],
+"name": "KAA Gent",
+"short": "KAA Gent"
+},
+"3616": {
+"colours": [
+"000000",
+"fe2a9b"
+],
+"name": "Royal Charleroi SC",
+"short": "Royal Charleroi"
+},
+"3696": {
+"colours": [
+"288a00",
+"000000"
+],
+"name": "Moreirense",
+"short": "Moreirense"
+},
+"3699": {
+"colours": [
+"de1f26",
+"ffffff"
+],
+"name": "Gil Vicente",
+"short": "Gil Vicente"
+},
+"3706": {
+"colours": [
+"f80017",
+"8f0058"
+],
+"name": "Go Ahead Eagles",
+"short": "Go Ahead Eagles"
+},
+"3708": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Heracles Almelo",
+"short": "Heracles"
+},
+"3719": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Portimonense",
+"short": "Portimonense"
+},
+"3735": {
+"colours": [
+"c60000",
+"fcee33"
+],
+"name": "Telstar",
+"short": "Telstar"
+},
+"3736": {
+"colours": [
+"fcee33",
+"98994e"
+],
+"name": "SC Cambuur",
+"short": "Cambuur"
+},
+"3747": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Granada",
+"short": "Granada"
+},
+"3751": {
+"colours": [
+"288a00",
+"4b2b67"
+],
+"name": "Elche",
+"short": "Elche"
+},
+"3812": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "SV Darmstadt 98",
+"short": "Darmstadt"
+},
+"3822": {
+"colours": [
+"3b8649",
+"ff621a"
+],
+"name": "Rio Ave",
+"short": "Rio Ave"
+},
+"3841": {
+"colours": [
+"ffffff",
+"03915c"
+],
+"name": "FC Augsburg",
+"short": "Augsburg"
+},
+"3842": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Cádiz",
+"short": "Cádiz"
+},
+"3956": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Pisa",
+"short": "Pisa"
+},
+"3997": {
+"colours": [
+"0fa653",
+"adaeb0"
+],
+"name": "Sassuolo",
+"short": "Sassuolo"
+},
+"4007": {
+"colours": [
+"c8142f",
+"ffffff"
+],
+"name": "Monza",
+"short": "Monza"
+},
+"4050": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Cremonese",
+"short": "Cremonese"
+},
+"4057": {
+"colours": [
+"facf08",
+"ffffff"
+],
+"name": "Frosinone",
+"short": "Frosinone"
+},
+"4689": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Eupen",
+"short": "Eupen"
+},
+"4691": {
+"colours": [
+"ff0000",
+"000000"
+],
+"name": "Zulte-Waregem",
+"short": "Zulte-Waregem"
+},
+"5291": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Almere City",
+"short": "Almere City"
+},
+"5309": {
+"colours": [
+"ffffff",
+"000000"
+],
+"name": "Vitória de Guimaraes",
+"short": "Vitória "
+},
+"5579": {
+"colours": [
+"048a28",
+"000000"
+],
+"name": "OH Leuven",
+"short": "OH Leuven"
+},
+"5786": {
+"colours": [
+"ff0000",
+"cccccc"
+],
+"name": "KV Kortrijk",
+"short": "KV Kortrijk"
+},
+"5807": {
+"colours": [
+"fcee33",
+"ffffff"
+],
+"name": "Union St.-Gilloise",
+"short": "Union SG"
+},
+"6418": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "1. FC Heidenheim 1846",
+"short": "Heidenheim"
+},
+"6832": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Almería",
+"short": "Almería"
+},
+"6851": {
+"colours": [
+"000000",
+"000000"
+],
+"name": "Paris FC",
+"short": "Paris FC"
+},
+"6997": {
+"colours": [
+"ef2f24",
+"ffffff"
+],
+"name": "Brest",
+"short": "Brest"
+},
+"7868": {
+"colours": [
+"1a1a1a",
+"ffffff"
+],
+"name": "Angers",
+"short": "Angers"
+},
+"7878": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Dender",
+"short": "Dender"
+},
+"7879": {
+"colours": [
+"ff0000",
+"cccccc"
+],
+"name": "KV Mechelen",
+"short": "KV Mechelen"
+},
+"7884": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Holstein Kiel",
+"short": "Holstein Kiel"
+},
+"7911": {
+"colours": [
+"003399",
+"000055"
+],
+"name": "TSG Hoffenheim",
+"short": "Hoffenheim"
+},
+"8346": {
+"colours": [
+"078543",
+"193b67"
+],
+"name": "Al Ahli",
+"short": "Al Ahli"
+},
+"8363": {
+"colours": [
+"00b32c",
+"e40010"
+],
+"name": "Al Ettifaq",
+"short": "Al Ettifaq"
+},
+"9812": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Girona",
+"short": "Girona"
+},
+"10388": {
+"colours": [
+"000000",
+"ffffff"
+],
+"name": "SV Elversberg",
+"short": "Elversberg"
+},
+"11420": {
+"colours": [
+"ffffff",
+"740c14"
+],
+"name": "RB Leipzig",
+"short": "RB Leipzig"
+},
+"12215": {
+"colours": [
+"c60000",
+"ddbf64"
+],
+"name": "Santa Clara",
+"short": "Santa Clara"
+},
+"12216": {
+"colours": [
+"ffea01",
+"293dc2"
+],
+"name": "Estoril",
+"short": "Estoril"
+},
+"12698": {
+"colours": [
+"ffffff",
+"183760"
+],
+"name": "FC Famalicao",
+"short": "FC Famalicao"
+},
+"12705": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "GD Chaves",
+"short": "GD Chaves"
+},
+"12706": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Tondela",
+"short": "Tondela"
+},
+"13033": {
+"colours": [
+"26ba09",
+"0999ba"
+],
+"name": "Al Fateh",
+"short": "Al Fateh"
+},
+"13450": {
+"colours": [
+"f2ff00",
+"ffd32e"
+],
+"name": "Waasland-Beveren",
+"short": "Waasland-Beveren"
+},
+"15784": {
+"colours": [
+"ffea01",
+"293dc2"
+],
+"name": "Arouca",
+"short": "Arouca"
+},
+"17530": {
+"colours": [
+"000000",
+"ffffff"
+],
+"name": "Venezia",
+"short": "Venezia"
+},
+"17534": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Leganés",
+"short": "Leganés"
+},
+"17544": {
+"colours": [
+"c60000",
+"ffffff"
+],
+"name": "Antwerp",
+"short": "Antwerp"
+},
+"18459": {
+"colours": [
+"eef209",
+"000000"
+],
+"name": "Al Taawoun",
+"short": "Al Taawoun"
+},
+"20740": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "SC Farense",
+"short": "SC Farense"
+},
+"20981": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "RWDM",
+"short": "RWDM"
+},
+"20995": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "Vizela",
+"short": "Vizela"
+},
+"21446": {
+"colours": [
+"70111c",
+"ffffff"
+],
+"name": "Al Faisaly",
+"short": "Al Faisaly"
+},
+"21581": {
+"colours": [
+"000000",
+"c60000"
+],
+"name": "Casa Pia",
+"short": "Casa Pia"
+},
+"21607": {
+"colours": [
+"000000",
+"c60000"
+],
+"name": "Académico de Viseu",
+"short": "Académico"
+},
+"21610": {
+"colours": [
+"3b8132",
+"de0a26"
+],
+"name": "Estrela",
+"short": "Estrela"
+},
+"21613": {
+"colours": [
+"0047ab",
+"c60000"
+],
+"name": "Alverca",
+"short": "Alverca"
+},
+"21827": {
+"colours": [
+"fa8228",
+"0000ff"
+],
+"name": "Al Fayha",
+"short": "Al Fayha"
+},
+"21828": {
+"colours": [
+"c60000",
+"ffbf00"
+],
+"name": "Damac",
+"short": "Damac"
+},
+"21829": {
+"colours": [
+"196f3d",
+"ffee58"
+],
+"name": "Al Khaleej",
+"short": "Al Khaleej"
+},
+"21831": {
+"colours": [
+"d3d3d3",
+"000000"
+],
+"name": "Al Tai",
+"short": "Al Tai"
+},
+"21833": {
+"colours": [
+"aed6f1",
+"0d47a1"
+],
+"name": "Abha",
+"short": "Abha"
+},
+"21834": {
+"colours": [
+"c60000",
+"f2f4f4"
+],
+"name": "Al Raed",
+"short": "Al Raed"
+},
+"21835": {
+"colours": [
+"c60000",
+"ffc107"
+],
+"name": "Al Wehda",
+"short": "Al Wehda"
+},
+"21964": {
+"colours": [
+"ffd700",
+"cccccc"
+],
+"name": "Al Hazem",
+"short": "Al Hazem"
+},
+"21965": {
+"colours": [
+"000000",
+"c60000"
+],
+"name": "Al Riyadh",
+"short": "Al Riyadh"
+},
+"21966": {
+"colours": [
+"87ceeb",
+"000000"
+],
+"name": "Al Okhdood",
+"short": "Al Okhdood"
+},
+"22022": {
+"colours": [
+"ffd700",
+"c60000"
+],
+"name": "Al Qadsiah",
+"short": "Al Qadsiah"
+},
+"22023": {
+"colours": [
+"015617",
+"000000"
+],
+"name": "Al Najma",
+"short": "Al Najma"
+},
+"22028": {
+"colours": [
+"008000",
+"c60000"
+],
+"name": "Al Kholood",
+"short": "Al Kholood"
+},
+"22029": {
+"colours": [
+"008000",
+"fffd8d"
+],
+"name": "Al Orobah",
+"short": "Al Orobah"
+},
+"22064": {
+"colours": [
+"8a8f99",
+"ffffff"
+],
+"name": "AVS",
+"short": "AVS"
+},
+"22269": {
+"colours": [
+"2d8322",
+"ffffff"
+],
+"name": "Lommel SK",
+"short": "Lommel SK"
+},
+"130899": {
+"colours": [
+"259eee",
+"ff9300"
+],
+"name": "Neom SC",
+"short": "Neom SC"
+},
+"131235": {
+"colours": [
+"287f45",
+"f8f9fa"
+],
+"name": "RAAL La Louvière",
+"short": "La Louvière"
+},
+"131746": {
+"colours": [
+"000000",
+"ffffff"
+],
+"name": "Al Diriyah",
+"short": "Al Diriyah"
+}
+}
