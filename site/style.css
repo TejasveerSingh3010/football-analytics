@@ -153,3 +153,24 @@ tr.me td{background:#232836;font-weight:700;color:var(--ink)}
 @media(max-width:860px){.half,.half.a{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:220px;padding:16px 16px 18px}.half.a{align-items:flex-end}.half>div{flex:none;width:100%}.half b{font-size:clamp(19px,calc(100cqi/(var(--n)*.76)),32px)}.crest,.half.h .crest,.half.a .crest{width:84px}}
 @media(max-width:860px){.row{position:relative}.row .st:has(.skip){position:absolute;right:0;top:16px}.row .vs{padding-right:32px}}
 @media(max-width:860px){.half,.half.a{min-height:228px}.mid{place-items:end center;padding-bottom:14px}.mid time{width:92px}}
+
+/* phones: one compact view */
+@media(max-width:600px){
+ body{font-size:15px}.top{padding-block:10px 4px}.brand{font-size:16px;gap:8px}.brand svg{width:22px;height:22px}
+ .feat-top{min-height:38px}.feat-top h2{font-size:15px;font-stretch:100%;font-weight:700}.feat-top button{width:22px;height:38px}.feat-top [data-slide]::before{width:14px;height:4px}
+ .half,.half.a{flex-direction:column-reverse;align-items:center;justify-content:center;gap:8px;min-height:138px;padding:14px 38px 12px 12px;text-align:center}.half.a{padding:14px 12px 12px 38px}
+ .half b{font-size:clamp(14px,calc(100cqi/(var(--n)*.76)),19px);letter-spacing:-.01em;line-height:1.1}.half span{margin-top:3px;font-size:13px;font-weight:500}
+ .crest,.half.h .crest,.half.a .crest{width:54px}
+ .mid{place-items:center;padding:0}.mid time{width:76px;font-size:14px}.mid small{font-size:13px;font-stretch:80%;line-height:1.2;white-space:nowrap}
+ .under{padding-block:10px 0;gap:4px 12px}.under p{font-size:15px;line-height:1.35}.feat .under p{flex:1 1 100%}.lgname,.st{font-size:13px}.st svg{width:17px;height:17px}
+ .bar{padding-block:14px 2px;gap:2px}.bar button{padding:5px 11px;font-size:14px;line-height:1.3}.bar button small{font-size:13px}
+ .lg{padding-top:18px}.lg h2,section h2{font-size:17px;font-stretch:100%}.lg h2{padding-bottom:6px}.lg h2 small{font-size:13px}section h2{margin-bottom:9px}section{padding-top:24px}section.feat{padding-top:0}
+ .calls li{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:7px 0;font-size:15px;line-height:1.25}.calls b{font-size:16px}.calls small{font-size:13px}.lg .calls li:nth-child(n+4){display:none}
+ .key{font-size:13px;margin-top:7px;line-height:1.4}.tools{gap:8px 12px;padding-top:10px}.tools label{display:none}select{min-height:40px;font-size:16px}.legend{gap:2px 12px}
+ .row{grid-template-columns:60px minmax(0,1fr);padding:9px 0;gap:3px 8px}.row time{font-size:14px}.vs{font-size:15px;gap:3px}.vs i{font-size:13px}.vs .logo,.vs .kit{width:20px;height:20px}.row .hook{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .st:has(.skip){top:10px}
+ .back{min-height:36px;font-size:14px}.feel{font-size:15px;gap:7px}.runs li{padding:7px 0;font-size:15px;line-height:1.3}
+ .vote{gap:6px}.vote button{min-height:56px;font-size:14px;border-width:1px}.guess b{font-size:38px}.guess .logo{width:34px;height:34px}.split3{margin-top:10px;height:10px}.three{font-size:13px}
+ .xi{padding:14px 12px;margin-top:24px}.xi h2{font-size:17px;font-stretch:100%;margin-bottom:4px}.xi .st,.xi p{font-size:13px}.ln{padding:6px 0}.ln li .kit{width:24px;height:24px}.pitch{gap:16px}.pitch h3{font-size:15px}
+ .seg button{padding:5px 10px;font-size:14px}.cmp{gap:10px}.cmp h3{font-size:13px}.cmp b{font-size:16px}.tr span{height:11px}.g{font-size:14px}table{font-size:14px}th,td{padding:5px 4px}.h2h li{padding:7px 0;font-size:14px}
+ footer{padding-block:30px 28px;font-size:13px}
+}

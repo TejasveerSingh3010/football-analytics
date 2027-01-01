@@ -161,7 +161,7 @@ function home() {
 }
 function row(m) {
   const [h, a] = pair(m), s = score(m), side = (t, c, p, i) => `<span>${logo(t, c)}${esc(T[t].short)} <i>${p || ''}</i>${s ? `<em>${s[i]}</em>` : ''}</span>`;
-  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m)}</p>${chip(m, true)}</a>`;
+  return `<a class="row" href="#match-${m.id}"><time datetime="${m.t}">${time(m.t)}</time><div class="vs">${side(m.h, h, m.ph, 0)}${side(m.a, a, m.pa, 1)}</div><p class="hook">${hook(m).replace('league games', 'games')}</p>${chip(m, true)}</a>`;
 }
 
 /* ---------- match page */
