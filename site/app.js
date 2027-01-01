@@ -266,7 +266,7 @@ main.addEventListener('click', e => {
 main.addEventListener('change', e => { if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
 addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
 document.addEventListener('visibilitychange', () => D && tick());
-fetch('data.json').then(r => r.json()).then(d => {
+fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   D = d; T = d.teams;
   draw(); tick(); setInterval(tick, MIN);
 }).catch(e => { console.error(e); main.innerHTML = '<p class="wait">The matches didn’t load. Check your connection and reload the page.</p>'; });
