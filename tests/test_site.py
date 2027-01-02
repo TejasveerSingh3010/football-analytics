@@ -93,7 +93,7 @@ def test_predictions_are_frozen_at_kick_off_and_scored(root):
     with open(root / "data/matches.csv", "w", newline="") as f:
         w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
     later = build.main(kick + build.timedelta(hours=3))
-    assert later["record"] == {"n": 1, "right": 1, "exact": 1}
+    assert {k: later["record"][k] for k in ("n", "right", "exact", "safe")} == {"n": 1, "right": 1, "exact": 1, "safe": 1}
     logged = {int(r["id"]): r for r in csv.DictReader(open(root / "data/predictions.csv"))}
     assert datetime.fromisoformat(logged[first["id"]]["made_at"]) == NOW
 
@@ -110,7 +110,7 @@ def test_calls_are_logged_before_kick_off_and_marked_honestly(root):
     (root / "data/calls.csv").unlink(missing_ok=True)
     d = build.main(NOW)
     assert d["calls"]["n"] == 0 and sum(len(m["calls"]) for m in d["matches"]) > 200
-    assert all(c[3] >= .82 for m in d["matches"] for c in m["calls"])
+    assert all(c[3] >= build.predict.SURE for m in d["matches"] for c in m["calls"])
     m = next(m for m in d["matches"] if datetime.fromisoformat(m["t"]) > NOW and any(c[0] == "corners" for c in m["calls"]) and any(c[0] == "cards" for c in m["calls"]))
     rows = [dict(r) for r in csv.DictReader(open(root / "data/matches.csv"))]
     for r in rows:

@@ -240,7 +240,7 @@ def log_calls(ms, coming, now):
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, CALL_LOG, lineterminator="\n"); w.writeheader()
         w.writerows(c for cs in sorted((c for c in log.values() if c), key=lambda c: (c[0]["kickoff"], int(c[0]["id"]))) for c in cs)
-    res, n, right, recent, out = {r["id"]: r for r in done}, 0, 0, [], {}
+    res, n, right, recent, out, kinds = {r["id"]: r for r in done}, 0, 0, [], {}, defaultdict(lambda: [0, 0])
     for i, cs in log.items():
         out[i] = [[c["kind"], SIDES[c["side"]], int(c["least"]), float(c["chance"])] for c in cs]
         r = res.get(i)
@@ -249,9 +249,12 @@ def log_calls(ms, coming, now):
         hits = [predict.happened((c["kind"], SIDES[c["side"]], int(c["least"])), r) if datetime.fromisoformat(c["made_at"]) < r["t"] else None for c in cs]
         if any(h is not None for h in hits):
             n += sum(h is not None for h in hits); right += sum(h is True for h in hits)
+            for c, h in zip(cs, hits):
+                if h is not None:
+                    kinds[c["kind"]][0] += 1; kinds[c["kind"]][1] += h
             recent.append({"t": r["date_utc"], "h": r["home_id"], "a": r["away_id"], "s": [int(r["hg"]), int(r["ag"])], "calls": [[*c, h] for c, h in zip(out[i], hits) if h is not None]})
     recent.sort(key=lambda x: x["t"], reverse=True)
-    return out, {"n": n, "right": right, "recent": recent[:12]}
+    return out, {"n": n, "right": right, "kinds": kinds, "recent": recent[:12]}
 
 
 def log_predictions(ms, coming, now):
@@ -282,14 +285,18 @@ def log_predictions(ms, coming, now):
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, LOG, lineterminator="\n"); w.writeheader()
         w.writerows(sorted(log.values(), key=lambda r: (r["kickoff"], int(r["id"]))))
-    res, n, right, exact = {r["id"]: r for r in done}, 0, 0, 0
+    res, n, right, exact, safe, recent = {r["id"]: r for r in done}, 0, 0, 0, 0, []
     for i, p in log.items():
         r = res.get(i)
         if r and datetime.fromisoformat(p["made_at"]) < r["t"]:
             chances = [float(p[k]) for k in ("home", "draw", "away")]
-            n += 1; right += chances.index(max(chances)) == outcome(r); exact += (int(p["score_h"]), int(p["score_a"])) == (r["hg"], r["ag"])
+            ok = chances.index(max(chances)) == outcome(r)
+            safe += outcome(r) == 1 or outcome(r) == (0 if chances[0] >= chances[2] else 2)
+            recent.append({"t": r["date_utc"], "h": r["home_id"], "a": r["away_id"], "s": [int(r["hg"]), int(r["ag"])], "g": [int(p["score_h"]), int(p["score_a"])], "ok": ok})
+            n += 1; right += ok; exact += (int(p["score_h"]), int(p["score_a"])) == (r["hg"], r["ag"])
     out = {i: {"p": [float(p[k]) for k in ("home", "draw", "away")], "s": [int(p["score_h"]), int(p["score_a"])], "top": tops.get(i, [])} for i, p in log.items()}
-    return out, {"n": n, "right": right, "exact": exact}
+    recent.sort(key=lambda x: x["t"], reverse=True)
+    return out, {"n": n, "right": right, "exact": exact, "safe": safe, "recent": recent[:12]}
 
 
 def outcome(r):
@@ -356,7 +363,7 @@ def main(now=None):
                                "halves": [int(sum(g[k] for g in gs if k in g)) for k in ("f1", "f2", "a1", "a2")],
                                "xi": strongest(recent)}
     need = {x for m in out["matches"] for r in m["h2h"] for x in r[2:4]} | {f[1] for t in out["teams"].values() for f in t["form"]} | \
-           {x[k] for x in out["calls"]["recent"] for k in "ha"} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
+           {x[k] for w in ("calls", "record") for x in out[w]["recent"] for k in "ha"} | {x[0] for l in out["leagues"].values() for x in l["table"]["all"]}
     for t in need - set(out["teams"]):
         out["teams"][t] = {"name": teams[str(t)]["name"], "short": name[t], "col": teams[str(t)]["colours"]}
     (ROOT / "site/data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -24,8 +24,8 @@ def run(start):
                 R, usual = predict.ratings(rows, at), Counter((x["hg"], x["ag"]) for x in rows if x["t"] < at).most_common(1)
             if R:
                 g = predict.scoreline(R, r["home_id"], r["away_id"])
-                hits = [predict.happened(c, r) for c, _ in predict.sure(predict.calls(g, C, r["home_id"], r["away_id"]))]
-                yield predict.summary(g), (r["hg"], r["ag"]), build.outcome(r), usual[0][0], [h for h in hits if h is not None]
+                hits = [(c[0], predict.happened(c, r)) for c, _ in predict.sure(predict.calls(g, C, r["home_id"], r["away_id"]))]
+                yield predict.summary(g), (r["hg"], r["ag"]), build.outcome(r), usual[0][0], [h for h in hits if h[1] is not None]
 
 
 if __name__ == "__main__":
@@ -33,10 +33,12 @@ if __name__ == "__main__":
     n = len(out)
     share = lambda f: round(sum(map(f, out)) / n, 4)          # noqa: E731
     best = lambda x: x[0]["res"].index(max(x[0]["res"]))      # noqa: E731
+    lean = lambda x: 0 if x[0]['res'][0] >= x[0]['res'][2] else 2      # noqa: E731
     res = {"matches": n, "from": "2025-07", "result": share(lambda x: best(x) == x[2]), "home": share(lambda x: x[2] == 0),
-           "score": share(lambda x: x[0]["score"] == x[1]), "usual": share(lambda x: x[3] == x[1]), "top3": share(lambda x: x[1] in [t[:2] for t in x[0]["top"]])}
+           "safe": share(lambda x: lean(x) != 2 - x[2] if x[2] != 1 else True), "score": share(lambda x: x[0]["score"] == x[1]), "usual": share(lambda x: x[3] == x[1]), "top3": share(lambda x: x[1] in [t[:2] for t in x[0]["top"]])}
     hits = [h for x in out for h in x[4]]
-    res.update(calls=len(hits), calls_right=round(sum(hits) / len(hits), 4))
+    res.update(calls=len(hits), calls_right=round(sum(h for _, h in hits) / len(hits), 4), sure=predict.SURE,
+               kinds={k: [len(v), round(sum(v) / len(v), 4)] for k in ("goals", "corners", "target", "cards", "nolose") if (v := [h for x, h in hits if x == k])})
     bands = defaultdict(list)
     for x in out:
         bands[int(max(x[0]["res"]) * 10)].append((max(x[0]["res"]), best(x) == x[2]))

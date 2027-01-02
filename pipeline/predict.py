@@ -113,20 +113,20 @@ def calls(g, C, h, a):
     for s, x in ((0, i), (1, j)):
         for n in (1, 2):
             out["goals", s, n] = float((g * (x >= n)).sum())
-    for n in (2, 3):
+    for n in (1, 2, 3):
         out["goals", None, n] = float((g * (i + j >= n)).sum())
     for name, m in C.items():
         n = np.arange(41)
         p, q = (nbinom.pmf(n, 1 / m["spread"], 1 / (1 + m["spread"] * e)) for e in np.exp(_mean(m, h, a)))
         both = np.convolve(p, q)
-        for least in {"corners": (6, 7, 8, 9), "cards": (2, 3, 4), "target": (5, 6, 7, 8)}[name]:
+        for least in {"corners": (4, 5, 6, 7, 8, 9), "cards": (1, 2, 3, 4), "target": (3, 4, 5, 6, 7, 8)}[name]:
             out[name, None, least] = float(1 - both[:least].sum())
-        for least in {"corners": (3, 4, 5), "cards": (1, 2), "target": (2, 3, 4, 5)}[name]:
+        for least in {"corners": (2, 3, 4, 5), "cards": (1, 2), "target": (1, 2, 3, 4, 5)}[name]:
             out[name, 0, least], out[name, 1, least] = float(1 - p[:least].sum()), float(1 - q[:least].sum())
     return out
 
 
-SURE = 0.82
+SURE = 0.9          # 0.82 until 2 January 2027
 
 
 def sure(chances):

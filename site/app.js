@@ -47,18 +47,19 @@ function voting(m, cs) {
 }
 function guess(m, cs) {
   const g = m.guess; if (!g) return '<section><h2>Our guess</h2><p class="key">Too few games this season to make one.</p></section>';
-  const p = share(g.p), R = D.record, X = D.tested, other = g.top.filter(([a, b]) => a !== g.s[0] || b !== g.s[1]).slice(0, 2), pct = x => Math.round(x * 100);
+  const p = share(g.p), other = g.top.filter(([a, b]) => a !== g.s[0] || b !== g.s[1]).slice(0, 2);
   return `<section><h2>Our guess</h2><div class="guess"><span>${logo(m.h, cs[0], 44)}${esc(T[m.h].short)}</span><b>${g.s.join('–')}</b><span>${logo(m.a, cs[1], 44)}${esc(T[m.a].short)}</span></div>
   <div class="split3" aria-hidden="true"><i style="width:${p[0]}%;background:${fill(cs[0])}"></i><i style="width:${p[1]}%;background:#8a93a3"></i><i style="width:${p[2]}%;background:${fill(cs[1])}"></i></div>
   <p class="three"><span>${esc(T[m.h].short)} win <b>${p[0]}%</b></span><span>Draw <b>${p[1]}%</b></span><span>${esc(T[m.a].short)} win <b>${p[2]}%</b></span></p>
-  <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. In ${X.matches.toLocaleString()} past matches it had the right result ${pct(X.result)}% of the time and the exact score ${pct(X.score)}%.${R.n ? ` Since launch: ${R.right} of ${R.n} results right, ${R.exact} exact ${R.exact === 1 ? 'score' : 'scores'}.` : ''}</p></section>`;
+  <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. <a href="#accuracy">How often we’re right</a></p></section>`;
 }
 /* ---------- likely calls */
-const words = ([k, s, n], h, a) => { const t = s == null ? '' : T[s ? a : h].short; return {nolose: `${t} to win or draw`, goals: s == null ? `${n} or more goals` : n === 1 ? `${t} to score` : `${t} to score ${n} or more`,
-  corners: s == null ? `${n} or more corners` : `${t} to win ${n} or more corners`, target: s == null ? `${n} or more shots on target` : `${t} to have ${n} or more shots on target`,
-  cards: s == null ? `${n} or more cards` : n === 1 ? `${t} to get a card` : `${t} to get ${n} or more cards`}[k]; };
+const words = ([k, s, n], h, a) => { const t = s == null ? '' : T[s ? a : h].short; return {nolose: `${t} to win or draw`, goals: s == null ? (n === 1 ? 'At least 1 goal' : `${n} or more goals`) : n === 1 ? `${t} to score` : `${t} to score ${n} or more`,
+  corners: s == null ? `${n} or more corners` : `${t} to win ${n} or more corners`, target: s == null ? `${n} or more shots on target` : n === 1 ? `${t} to have a shot on target` : `${t} to have ${n} or more shots on target`,
+  cards: s == null ? (n === 1 ? 'At least 1 card' : `${n} or more cards`) : n === 1 ? `${t} to get a card` : `${t} to get ${n} or more cards`}[k]; };
 const shirts = (c, cs, m) => c[1] == null ? `<i class="two-kits">${logo(m.h, cs[0], 22)}${logo(m.a, cs[1], 22)}</i>` : logo(c[1] ? m.a : m.h, cs[c[1]], 28);
-const callsNote = () => { const R = D.calls, X = D.tested; return `We show things we think are at least 82% likely. ${R.n ? `So far ${R.right} of ${R.n} came right.` : `In a test on ${X.matches.toLocaleString()} past matches, ${Math.round(X.calls_right * 100)}% came right.`}`; };
+const pct = x => Math.round(x * 100);
+const callsNote = () => `We only show things we think are at least ${pct(D.tested.sure)}% likely. <a href="#accuracy">How often we’re right</a>`;
 const likely = (m, cs) => m.calls.length ? `<section><h2>Likely to happen</h2><ul class="calls">${m.calls.map(c => `<li>${shirts(c, cs, m)}<span>${esc(words(c, m.h, m.a))}</span><b>${Math.round(c[3] * 100)}%</b></li>`).join('')}</ul><p class="key">${callsNote()}</p></section>` : '';
 function surest(all) {         /* the day's five surest, one per match and at most two of a kind */
   const kinds = {}, used = {}, out = [];
@@ -68,7 +69,21 @@ function surest(all) {         /* the day's five surest, one per match and at mo
   }
   return out.length ? `<div class="lg"><h2>Surest calls</h2><ul class="calls">${out.map(([m, c]) => { const cs = pair(m); return `<li>${shirts(c, cs, m)}<a href="#match-${m.id}">${esc(words(c, m.h, m.a))}<small>${esc(T[m.h].short)} v ${esc(T[m.a].short)}, ${time(m.t)}</small></a><b>${Math.round(c[3] * 100)}%</b></li>`; }).join('')}</ul><p class="key">${callsNote()}</p></div>` : '';
 }
-const settled = () => D.calls.recent.length ? `<div class="lg"><h2>How our latest calls did</h2><ul class="done">${D.calls.recent.map(x => `<li><p>${esc(T[x.h].short)} <b>${x.s[0]}–${x.s[1]}</b> ${esc(T[x.a].short)} <small>${date(x.t)}</small></p><p>${x.calls.map(c => `<span class="${c[4] ? 'yes' : 'no'}"><b>${c[4] ? '✓' : '✗'}</b><span class="skip">${c[4] ? 'Right: ' : 'Wrong: '}</span>${esc(words(c, x.h, x.a))}</span>`).join('')}</p></li>`).join('')}</ul></div>` : '';
+/* ---------- accuracy page */
+const WHAT = {goals: 'Goals', corners: 'Corners', target: 'Shots on target', cards: 'Cards', nolose: 'A side to win or draw'};
+function accuracy() {
+  document.title = 'How accurate we are, Halfway Line';
+  const X = D.tested, C = D.calls, R = D.record, mark = (ok, t) => `<span class="${ok ? 'yes' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span class="skip">${ok ? 'Right: ' : 'Wrong: '}</span>${esc(t)}</span>`;
+  const big = (k, n, t, small) => `<div><h3>${t}</h3><p class="big">${n ? pct(k / n) + '%' : '–'}</p><p>${n ? `${k.toLocaleString()} of ${n.toLocaleString()} since launch` : 'None finished yet'}</p><p>${small}</p></div>`;
+  const game = x => `<p>${esc(T[x.h].short)} <b>${x.s[0]}–${x.s[1]}</b> ${esc(T[x.a].short)} <small>${date(x.t)}</small></p>`;
+  main.innerHTML = `<h1 class="title">How accurate we are</h1>
+  <p class="lead">Every prediction is saved before kick-off and marked after full time, right or wrong. We also ran the same method on ${X.matches.toLocaleString()} past matches, using only what was known before each one.</p>
+  <div class="bigs">${big(C.right, C.n, 'Likely to happen', `${pct(X.calls_right)}% in the past-match test`)}${big(R.safe, R.n, 'Our favourite didn’t lose', `${pct(X.safe)}% in the past-match test`)}${big(R.right, R.n, 'Right result', `${pct(X.result)}% in the past-match test. Always saying “home win” gets ${pct(X.home)}%.`)}${big(R.exact, R.n, 'Exact score', `${pct(X.score)}% in the past-match test`)}</div>
+  <div class="lg"><h2>Likely to happen, by type</h2><table class="kinds"><thead><tr><th>Type</th><th>Since launch</th><th>Past matches</th></tr></thead><tbody>${Object.keys(WHAT).filter(k => X.kinds[k]).map(k => { const [n, r] = C.kinds[k] || [0, 0]; return `<tr><td>${WHAT[k]}</td><td>${n ? `${r} of ${n}` : 'None yet'}</td><td>${pct(X.kinds[k][1])}%</td></tr>`; }).join('')}</tbody></table>
+  <p class="key">We show something only when we think it is at least ${pct(X.sure)}% likely. Until January 2, 2027 the bar was 82%, and those calls still count in our record.</p></div>
+  ${C.recent.length ? `<div class="lg"><h2>Latest calls</h2><ul class="done">${C.recent.map(x => `<li>${game(x)}<p>${x.calls.map(c => mark(c[4], words(c, x.h, x.a))).join('')}</p></li>`).join('')}</ul></div>` : ''}
+  ${R.recent.length ? `<div class="lg"><h2>Latest score guesses</h2><ul class="done">${R.recent.map(x => `<li>${game(x)}<p>${mark(x.ok, `We said ${x.g.join('–')}`)}</p></li>`).join('')}</ul><p class="key">A tick means we had the right result, even if the score was different.</p></div>` : ''}`;
+}
 function myRecord() {
   const done = Object.keys(picks).filter(i => i in D.results), ok = done.filter(i => D.results[i] === picks[i]).length;
   return done.length ? `<p class="key mine">Your picks: ${ok} of ${done.length} right</p>` : '';
@@ -156,7 +171,7 @@ function home() {
   <nav class="bar" aria-label="Day">${days.map(d => `<button id="d-${d}" data-day="${d}" aria-pressed="${d === sel.day}">${label(d)}<small>${date(ofDay(d)[0].t)}, ${ofDay(d).length} ${ofDay(d).length > 1 ? 'matches' : 'match'}</small></button>`).join('')}</nav>
   ${surest(all)}
   <div class="tools"><label for="lg">Show</label><select id="lg"><option value="">All leagues</option>${lgs.map(l => `<option value="${l}" ${l === sel.lg ? 'selected' : ''}>${esc(D.leagues[l].name)}</option>`).join('')}</select>${key}${myRecord()}</div>
-  ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}${settled()}`;
+  ${lgs.filter(l => !sel.lg || l === sel.lg).map(l => `<div class="lg"><h2>${esc(D.leagues[l].name)}<small>${esc(D.leagues[l].country)}</small></h2>${all.filter(m => m.lg === l).map(row).join('')}</div>`).join('')}`;
   goTo(Math.max(0, big.findIndex(m => String(m.id) === slide.id)), false); dots();
 }
 function row(m) {
@@ -272,7 +287,8 @@ async function tick() {
 /* ---------- start */
 const now = () => { const id = (location.hash.match(/^#match-(\d+)$/) || [])[1]; return id && D.matches.find(m => m.id === +id); };
 const asked = {};
-function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.now() > (asked[m.id] || 0) + MIN) { asked[m.id] = Date.now(); loadPoll(m); } } else { document.title = 'Halfway Line'; home(); } }
+function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.now() > (asked[m.id] || 0) + MIN) { asked[m.id] = Date.now(); loadPoll(m); } } else if (location.hash === '#accuracy') accuracy(); else { document.title = 'Halfway Line'; home(); }
+  document.querySelectorAll('.top nav a').forEach(a => (a.hash === '#accuracy') === (location.hash === '#accuracy') && !m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.slide) { slide.rest = Date.now() + 15e3; goTo(+b.dataset.slide); return; }
