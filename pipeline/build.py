@@ -213,6 +213,9 @@ CALL_LOG = "id league kickoff home_id away_id made_at kind side least chance".sp
 SIDES = {"home": 0, "away": 1, "": None}
 
 
+CALLS_FROM = datetime(2027, 1, 2, tzinfo=timezone.utc)      # the 90% rule began; earlier calls (82% rule) stay in data/calls.csv but are not counted
+
+
 def log_calls(ms, coming, now):
     """Likely calls for the coming matches, kept in data/calls.csv as they stood before kick-off. Returns ({id: calls}, record)."""
     path, log = ROOT / "data/calls.csv", defaultdict(list)
@@ -244,7 +247,7 @@ def log_calls(ms, coming, now):
     for i, cs in log.items():
         out[i] = [[c["kind"], SIDES[c["side"]], int(c["least"]), float(c["chance"])] for c in cs]
         r = res.get(i)
-        if not r:
+        if not r or r["t"] < CALLS_FROM:
             continue
         hits = [predict.happened((c["kind"], SIDES[c["side"]], int(c["least"])), r) if datetime.fromisoformat(c["made_at"]) < r["t"] else None for c in cs]
         if any(h is not None for h in hits):
