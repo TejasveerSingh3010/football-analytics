@@ -10,6 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline import build, predict          # noqa: E402
 
 
+def half(R, r, rows, at):
+    """Was the result right once the half-time score is known? None when it was not recorded."""
+    if r["ht_h"] is None:
+        return None
+    past = [x for x in rows if x["t"] < at and x["ht_h"] is not None]
+    second = 1 - sum(x["ht_h"] + x["ht_a"] for x in past) / sum(x["hg"] + x["ag"] for x in past)
+    p = predict.what_if(*predict.rates(R, r["home_id"], r["away_id"]), R["rho"], second, (int(r["ht_h"]), int(r["ht_a"])), 45)
+    return p.index(max(p)) == build.outcome(r)
+
+
 def run(start):
     by = defaultdict(list)
     for r in build.load():
@@ -25,7 +35,7 @@ def run(start):
             if R:
                 g = predict.scoreline(R, r["home_id"], r["away_id"])
                 hits = [(c[0], predict.happened(c, r)) for c, _ in predict.sure(predict.calls(g, C, r["home_id"], r["away_id"]))]
-                yield predict.summary(g), (r["hg"], r["ag"]), build.outcome(r), usual[0][0], [h for h in hits if h[1] is not None]
+                yield predict.summary(g), (r["hg"], r["ag"]), build.outcome(r), usual[0][0], [h for h in hits if h[1] is not None], half(R, r, rows, at)
 
 
 if __name__ == "__main__":
@@ -39,6 +49,8 @@ if __name__ == "__main__":
     hits = [h for x in out for h in x[4]]
     res.update(calls=len(hits), calls_right=round(sum(h for _, h in hits) / len(hits), 4), sure=predict.SURE,
                kinds={k: [len(v), round(sum(v) / len(v), 4)] for k in ("goals", "corners", "target", "cards", "nolose") if (v := [h for x, h in hits if x == k])})
+    known = [x[5] for x in out if x[5] is not None]
+    res["half"] = [len(known), round(sum(known) / len(known), 4)]
     bands = defaultdict(list)
     for x in out:
         bands[int(max(x[0]["res"]) * 10)].append((max(x[0]["res"]), best(x) == x[2]))

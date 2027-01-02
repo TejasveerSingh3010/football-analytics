@@ -53,6 +53,49 @@ function guess(m, cs) {
   <p class="three"><span>${esc(T[m.h].short)} win <b>${p[0]}%</b></span><span>Draw <b>${p[1]}%</b></span><span>${esc(T[m.a].short)} win <b>${p[2]}%</b></span></p>
   <p class="key">${other.length ? `Also likely: ${other.map(([a, b, v]) => `${a}–${b} (${pct(v)}%)`).join(' and ')}. ` : ''}Worked out from goals, shots and possession, before line-ups. <a href="#accuracy">How often we’re right</a></p></section>`;
 }
+/* ---------- what if: change the match and see the chances move. The same sum as what_if() in pipeline/predict.py */
+const MOOD = [.75, 1, 1.25], fresh = () => ({s: [0, 0], min: 0, n: false, mood: [1, 1]});
+let W = fresh();
+function chances(m, w) {
+  const [x0, y0, nx, ny, rho] = m.wi, second = D.leagues[m.lg].second, top = 11, f = w.min > 45 ? second * (90 - w.min) / 45 : second + (1 - second) * (45 - w.min) / 45;
+  const x = (w.n ? nx : x0) * MOOD[w.mood[0]] * (w.s[0] < w.s[1] ? 1.1 : 1) * f, y = (w.n ? ny : y0) * MOOD[w.mood[1]] * (w.s[1] < w.s[0] ? 1.1 : 1) * f, out = [0, 0, 0];
+  const po = l => { const v = [Math.exp(-l)]; for (let i = 1; i <= top; i++) v.push(v[i - 1] * l / i); return v; }, px = po(x), py = po(y), r = rho * f, level = !w.s[0] && !w.s[1];
+  for (let i = 0; i <= top; i++) for (let j = 0; j <= top; j++) {
+    const low = !level ? 1 : i + j === 0 ? 1 - x * y * r : i === 0 && j === 1 ? 1 + x * r : i === 1 && j === 0 ? 1 + y * r : i === 1 && j === 1 ? 1 - r : 1, d = w.s[0] - w.s[1] + i - j;
+    out[d > 0 ? 0 : d ? 2 : 1] += px[i] * py[j] * low;
+  }
+  return share(out);
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), presets = m => [[`${T[m.a].short} score first`, {...fresh(), s: [0, 1], min: 20}], [`${T[m.h].short} lead at half-time`, {...fresh(), s: [1, 0], min: 45}], ['0–0 with 20 to go', {...fresh(), min: 70}]];
+function readout(m, cs) {
+  const p = chances(m, W), b = chances(m, fresh()), cols = [fill(cs[0]), '#8a93a3', fill(cs[1])], names = [`${T[m.h].short} win`, 'Draw', `${T[m.a].short} win`], key = W.s.join('-'), H = W.min === 45 && !W.n && same(W.mood, [1, 1]) && D.half[key], n = H && H.reduce((a, k) => a + k, 0);
+  const say = H ? (W.s[0] === W.s[1] ? `In ${n.toLocaleString()} league matches that were ${W.s.join('–')} at half-time, the home side won ${pct(H[0] / n)}% and the away side ${pct(H[2] / n)}%.` : `In ${n.toLocaleString()} league matches with this half-time score, the side behind came back to win ${pct(H[W.s[0] > W.s[1] ? 2 : 0] / n)}% of the time.`) : '';
+  return `<div class="odd">${p.map((v, i) => `<p><b>${v}%</b>${esc(names[i])}<small>${v === b[i] ? 'no change' : `${v > b[i] ? 'up' : 'down'} from ${b[i]}%`}</small></p>`).join('')}</div><div class="split3" aria-hidden="true">${p.map((v, i) => `<i style="width:${v}%;background:${cols[i]}"></i>`).join('')}</div><p class="key">${say}</p>`;
+}
+const clock = () => W.min === 0 ? 'Kick-off' : W.min === 45 ? 'Half-time' : `${W.min} minutes`;
+function whatIf(m, cs) {
+  if (!m.wi) return '';
+  const side = (i, t) => `<div class="side"><strong>${logo(t, cs[i])}${esc(T[t].short)}</strong><div class="step"><button id="w-d${i}" data-w="goal" data-i="${i}" data-v="-1" aria-label="One goal fewer for ${esc(T[t].short)}" ${W.s[i] ? '' : 'disabled'}>−</button><output>${W.s[i]}</output><button id="w-u${i}" data-w="goal" data-i="${i}" data-v="1" aria-label="One goal more for ${esc(T[t].short)}" ${W.s[i] > 5 ? 'disabled' : ''}>+</button></div>
+   <div class="mood" role="group" aria-label="How ${esc(T[t].short)} play">${['Off day', 'Usual', 'On fire'].map((x, k) => `<button id="w-m${i}${k}" data-w="mood" data-i="${i}" data-v="${k}" aria-pressed="${W.mood[i] === k}">${x}</button>`).join('')}</div></div>`;
+  return `<h2>What if?</h2><p class="ask">Change the match and watch the chances move.</p>
+  <div class="ideas">${presets(m).map(([t, w], k) => `<button id="w-p${k}" data-w="set" data-v="${k}" aria-pressed="${same(w, W)}">${esc(t)}</button>`).join('')}</div>
+  <div id="moves" aria-live="polite">${readout(m, cs)}</div>
+  <div class="sides">${side(0, m.h)}${side(1, m.a)}</div>
+  <label class="min" for="w-min"><span>When</span><input type="range" id="w-min" min="0" max="85" step="5" value="${W.min}" aria-valuetext="${clock()}"><b id="w-clock">${clock()}</b></label>
+  <div class="last"><label class="only"><input type="checkbox" id="w-n" ${W.n ? 'checked' : ''}>Neutral ground</label><span><button class="more" id="w-reset" data-w="reset" ${same(W, fresh()) ? 'disabled' : ''}>Reset</button><button class="more" id="w-share" data-w="share">Copy link to this</button></span></div>
+  <p class="key">An off day is a quarter fewer goals than usual, on fire a quarter more. Tested on ${D.tested.half[0].toLocaleString()} real half-time scores, it named the final result ${pct(D.tested.half[1])}% of the time.</p>`;
+}
+const paintWhat = m => { const box = document.getElementById('what'), id = document.activeElement && document.activeElement.id; if (!box) return; box.innerHTML = whatIf(m, pair(m)); const b = /^w-/.test(id) && document.getElementById(id); if (b) b.focus({preventScroll: true}); };
+function setWhat(m, b) {
+  const {w, i, v} = b.dataset;
+  if (w === 'goal') { W.s[i] = Math.min(6, Math.max(0, W.s[i] + +v)); if (!W.min && W.s[0] + W.s[1]) W.min = 20; } else if (w === 'mood') W.mood[i] = +v; else if (w === 'set') W = presets(m)[v][1]; else if (w === 'reset') W = fresh();
+  else if (w === 'share') { const url = `${location.origin}${location.pathname}#match-${m.id}~${[...W.s, W.min, +W.n, ...W.mood].join('.')}`; navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copied'; }, () => { b.textContent = 'Couldn’t copy'; }); return; }
+  paintWhat(m);
+}
+function fromLink() {          /* a shared what-if: #match-123~home.away.minute.neutral.mood.mood */
+  const v = ((location.hash.match(/^#match-\d+~([\d.]+)$/) || [])[1] || '').split('.').map(Number);
+  W = v.length === 6 && v.every(Number.isInteger) && v[0] < 7 && v[1] < 7 && v[2] <= 85 && v[3] < 2 && v[4] < 3 && v[5] < 3 ? {s: [v[0], v[1]], min: v[2], n: !!v[3], mood: [v[4], v[5]]} : fresh();
+}
 /* ---------- likely calls */
 const words = ([k, s, n], h, a) => { const t = s == null ? '' : T[s ? a : h].short; return {nolose: `${t} to win or draw`, goals: s == null ? (n === 1 ? 'At least 1 goal' : `${n} or more goals`) : n === 1 ? `${t} to score` : `${t} to score ${n} or more`,
   corners: s == null ? `${n} or more corners` : `${t} to win ${n} or more corners`, target: s == null ? `${n} or more shots on target` : n === 1 ? `${t} to have a shot on target` : `${t} to have ${n} or more shots on target`,
@@ -238,6 +281,7 @@ function match(m) {
   <div class="under"><p>${esc(L.name)}</p>${chip(m)}</div>
   <div class="two"><div>
    <section class="first" id="vote">${voting(m, cs)}</section>
+   ${m.wi ? `<section class="first" id="what">${whatIf(m, cs)}</section>` : ''}
    <section class="first" id="rec">${record(m, cs)}</section>
    <section class="first"><h2>The short version</h2><div class="feel">${m.feel.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>
    ${guess(m, cs)}
@@ -285,24 +329,26 @@ async function tick() {
 }
 
 /* ---------- start */
-const now = () => { const id = (location.hash.match(/^#match-(\d+)$/) || [])[1]; return id && D.matches.find(m => m.id === +id); };
+const now = () => { const id = (location.hash.match(/^#match-(\d+)(?:~[\d.]+)?$/) || [])[1]; return id && D.matches.find(m => m.id === +id); };
 const asked = {};
 function draw() { const m = now(); if (m) { match(m); if (!totals[m.id] || Date.now() > (asked[m.id] || 0) + MIN) { asked[m.id] = Date.now(); loadPoll(m); } } else if (location.hash === '#accuracy') accuracy(); else { document.title = 'Halfway Line'; home(); }
   document.querySelectorAll('.top nav a').forEach(a => (a.hash === '#accuracy') === (location.hash === '#accuracy') && !m ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); }
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.slide) { slide.rest = Date.now() + 15e3; goTo(+b.dataset.slide); return; }
+  if (b.dataset.w) { setWhat(now(), b); return; }
   if (b.dataset.vote) { vote(now(), +b.dataset.vote); return; }
   if (b.dataset.day) sel.day = b.dataset.day; else if (b.dataset.rec) sel.rec = b.dataset.rec; else if (b.dataset.stat) sel.stat = b.dataset.stat; else if (b.dataset.tab) sel.tab = b.dataset.tab; else if ('full' in b.dataset) sel.full = !sel.full; else return;
   const y = scrollY, x = (document.querySelector('.bar') || {}).scrollLeft; draw(); scrollTo(0, y); if (x) document.querySelector('.bar').scrollLeft = x;
   const again = document.getElementById(b.id); if (again) again.focus({preventScroll: true});
   tick();
 });
-main.addEventListener('change', e => { if (e.target.id === 'r-at') { const y = scrollY; sel.at = e.target.checked; draw(); scrollTo(0, y); document.getElementById('r-at').focus({preventScroll: true}); } if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
-addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; sel.rec = null; sel.at = false; voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
+main.addEventListener('input', e => { if (e.target.id === 'w-min') { const m = now(); W.min = +e.target.value; document.getElementById('moves').innerHTML = readout(m, pair(m)); document.getElementById('w-clock').textContent = clock(); e.target.setAttribute('aria-valuetext', clock()); } });
+main.addEventListener('change', e => { if (e.target.id === 'w-min') paintWhat(now()); if (e.target.id === 'w-n') { W.n = e.target.checked; paintWhat(now()); } if (e.target.id === 'r-at') { const y = scrollY; sel.at = e.target.checked; draw(); scrollTo(0, y); document.getElementById('r-at').focus({preventScroll: true}); } if (e.target.id === 'lg') { sel.lg = e.target.value; draw(); document.getElementById('lg').focus(); } });
+addEventListener('hashchange', () => { if (!D || location.hash === '#main') return; sel.full = false; sel.rec = null; sel.at = false; fromLink(); voteMsg = ''; draw(); scrollTo(0, 0); main.focus({preventScroll: true}); tick(); });
 document.addEventListener('visibilitychange', () => D && tick());
 fetch('data.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  D = d; T = d.teams;
+  D = d; T = d.teams; fromLink();
   draw(); tick(); setInterval(tick, MIN);
 }).catch(e => { console.error(e); main.innerHTML = '<p class="wait">The matches didn’t load. Check your connection and reload the page.</p>'; });
 }

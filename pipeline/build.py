@@ -336,13 +336,20 @@ def main(now=None):
                "second": 1 - sum(r["ht_h"] + r["ht_a"] for r in ht) / goals}
         ctx[lg] = dict(avg=avg, usual={k: sum(v[2](g["gf"], g["ga"]) for g in hist) / len(hist) for k, v in KINDS.items()},
                        pos={x["id"]: i for i, x in enumerate(tabs["all"], 1)}, pts={x["id"]: x["pts"] for x in tabs["all"]})
-        out["leagues"][lg] = {"name": title, "country": land, "early": EARLY.get(lg, 60), "table": {w: [[x[k] for k in ("id", "p", "w", "d", "l", "gf", "ga", "pts")] for x in t] for w, t in tabs.items()},
+        out["leagues"][lg] = {"name": title, "country": land, "early": EARLY.get(lg, 60), "second": round(avg["second"], 4), "table": {w: [[x[k] for k in ("id", "p", "w", "d", "l", "gf", "ga", "pts")] for x in t] for w, t in tabs.items()},
                               "avg": {"home": {k: mean([h[k] for h, _ in cur]) for k in STATS}, "away": {k: mean([a[k] for _, a in cur]) for k in STATS},
                                       "all": {k: mean([g[k] for p in cur for g in p]) for k in STATS}},
                               "note": "Southampton's total includes a 4-point deduction." if (lg, season[lg], 376) in DEDUCTIONS else ""}
+    strength = {lg: predict.ratings([r for r in ms if r["done"] and r["league"] == lg], now) for lg in {m["league"] for m in coming}}
+    half = defaultdict(lambda: [0, 0, 0])          # what became of each half-time score
+    for r in ms:
+        if r["done"] and r["ht_h"] is not None:
+            half[f"{int(r['ht_h'])}-{int(r['ht_a'])}"][outcome(r)] += 1
+    out["half"] = {k: v for k, v in half.items() if sum(v) >= 50}
     for m in coming:
         lg, h, a = m["league"], m["home_id"], m["away_id"]
-        c = ctx[lg]
+        c, R = ctx[lg], strength[lg]
+        wi = [round(float(v), 4) for v in (*predict.rates(R, h, a), *predict.neutral(R, h, a), R["rho"])] if R and m["id"] in guess else None
         runs = []
         for t, home in ((h, True), (a, False)):
             if any(g["r"]["season"] == season[lg] for g in log[t]):
@@ -351,7 +358,7 @@ def main(now=None):
         now_h, now_a = ([g for g in log[t] if g["r"]["season"] == season[lg] and g["r"]["league"] == lg] for t in (h, a))
         h2h = [g["r"] for g in log[h] if g["opp"] == a]
         out["matches"].append({"id": m["id"], "lg": lg, "t": m["date_utc"], "h": h, "a": a, "ph": c["pos"].get(h), "pa": c["pos"].get(a),
-                               "guess": guess.get(m["id"]), "calls": sure.get(m["id"], []), "big": FANS.get(h, 0) + FANS.get(a, 0) + BIG_LEAGUE.get(lg, 0), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
+                               "guess": guess.get(m["id"]), "wi": wi, "calls": sure.get(m["id"], []), "big": FANS.get(h, 0) + FANS.get(a, 0) + BIG_LEAGUE.get(lg, 0), "feel": feel(m, now_h, now_a, c["pos"], c["pts"], c["avg"], name),
                                "runs": [{"team": x["team"], "text": x["text"], "n": x["n"], "hits": x["hits"]} for x in runs],
                                "h2h": [[r["date_utc"], r["league"], r["home_id"], r["away_id"], int(r["hg"]), int(r["ag"])] for r in reversed(h2h)]})
         for t in (h, a):

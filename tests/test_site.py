@@ -157,3 +157,17 @@ def test_form_lists_match_the_raw_results(root):
         mine = [r for r in rows if str(t) in (r["home_id"], r["away_id"])][-18:]
         want = [[r["date_utc"], int(r["away_id"]), 1, int(float(r["hg"])), int(float(r["ag"]))] if r["home_id"] == str(t) else [r["date_utc"], int(r["home_id"]), 0, int(float(r["ag"])), int(float(r["hg"]))] for r in mine]
         assert d["teams"][t]["form"] == want and all(str(g[1]) in map(str, d["teams"]) for g in want)
+
+
+def test_what_if_starts_from_our_guess_and_moves_the_right_way(root):
+    from pipeline import predict
+    d = build.main(NOW)
+    ms = [m for m in d["matches"] if m["wi"] and datetime.fromisoformat(m["t"]) > NOW]
+    assert len(ms) > 20
+    for m in ms:
+        x, y, nx, ny, rho = m["wi"]
+        s = d["leagues"][m["lg"]]["second"]
+        base = predict.what_if(x, y, rho, s)
+        assert max(abs(a - b) for a, b in zip(base, m["guess"]["p"])) < .006, "no change gives the same chances as the guess"
+        assert predict.what_if(x, y, rho, s, (0, 1), 20)[0] < base[0] < predict.what_if(x, y, rho, s, (1, 0), 20)[0]
+        assert predict.what_if(x, y, rho, s, (0, 0), 85)[1] > .7 and predict.what_if(nx, ny, rho, s)[0] < base[0]

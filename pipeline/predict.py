@@ -74,12 +74,42 @@ def ratings(rows, at):
     return R
 
 
-def scoreline(R, h, a):
-    """The chance of every score, as a grid [home goals][away goals]."""
+def rates(R, h, a):
+    """Goals to expect from each side."""
     e = _mean(R["goals"], h, a)
     if R["shots"]:
         e = (1 - SHOT_SHARE) * e + SHOT_SHARE * (_mean(R["shots"], h, a) + R["worth"])
-    x, y = np.exp(e)
+    return np.exp(e)
+
+
+def neutral(R, h, a):
+    """The same on neutral ground: halfway between playing it at one club and at the other."""
+    (x, y), (y2, x2) = rates(R, h, a), rates(R, a, h)
+    return float((x * x2) ** .5), float((y * y2) ** .5)
+
+
+def left(minute, second):
+    """Share of a match's goals still to come after this minute. `second` is the share scored after half-time."""
+    return second * (90 - minute) / 45 if minute > 45 else second + (1 - second) * (45 - minute) / 45
+
+
+CHASE = 1.1          # a side that is behind scores a bit more than usual (measured on 2024-25, checked on matches since)
+
+
+def what_if(x, y, rho, second, score=(0, 0), minute=0):
+    """Chances of home win / draw / away win from this score at this minute. site/app.js does the same sum in the browser."""
+    k, f = np.arange(TOP + 1), left(minute, second)
+    x, y = x * (CHASE if score[0] < score[1] else 1), y * (CHASE if score[1] < score[0] else 1)
+    g = np.outer(poisson.pmf(k, x * f), poisson.pmf(k, y * f))
+    if score == (0, 0):
+        g = g * _tau(k[:, None], k[None, :], x * f, y * f, rho * f)
+    d = score[0] - score[1] + k[:, None] - k[None, :]
+    return [float(g[w].sum() / g.sum()) for w in (d > 0, d == 0, d < 0)]
+
+
+def scoreline(R, h, a):
+    """The chance of every score, as a grid [home goals][away goals]."""
+    x, y = rates(R, h, a)
     k = np.arange(TOP + 1)
     g = np.outer(poisson.pmf(k, x), poisson.pmf(k, y)) * _tau(k[:, None], k[None, :], x, y, R["rho"])
     return (g / g.sum()).tolist()
