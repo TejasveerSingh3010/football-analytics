@@ -1,6 +1,6 @@
 name: Update matches
 on:
-  schedule: [{cron: "23 1,5,9,13,17,21 * * *"}]
+  schedule: [{cron: "7,27,47 * * * *"}]      # GitHub often skips timed runs, so ask often; the first step stops a run that comes too soon
   workflow_dispatch:
 concurrency: update
 permissions: {contents: write, pages: write, id-token: write}
@@ -11,28 +11,41 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Timed runs refresh the site when it is at least two and a half hours old. A run started by hand always does.
+      - id: due
+        run: |
+          AGE=$(( ($(date +%s) - $(date -d "$(jq -r .built site/data.json)" +%s)) / 60 ))
+          if [ "${{ github.event_name }}" != schedule ] || [ $AGE -ge 150 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "The site is $AGE minutes old"
+      - if: steps.due.outputs.go == 'yes'
+        uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -r requirements.txt
-      - run: python pipeline/update.py
-      - run: python pipeline/build.py
+      - if: steps.due.outputs.go == 'yes'
+        run: pip install -r requirements.txt
+      - if: steps.due.outputs.go == 'yes'
+        run: python pipeline/update.py
+      - if: steps.due.outputs.go == 'yes'
+        run: python pipeline/build.py
       # Name each version of the page's files, so a browser never mixes an old script with a new page.
-      - run: |
+      - if: steps.due.outputs.go == 'yes'
+        run: |
           V=$(cat site/app.js site/style.css site/config.js | sha256sum | cut -c1-10)
           sed -i -E "s/(app\.js|config\.js|style\.css)(\?v=[a-z0-9]+)?\"/\1?v=$V\"/" site/index.html
           grep -c "?v=$V" site/index.html
-      - run: |
+      - if: steps.due.outputs.go == 'yes'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data site/data.json site/index.html
           git diff --cached --quiet || (git commit -m "Update matches" && git push)
       # A short question to the poll database, so a free project isn't paused in a quiet week.
-      - run: |
+      - if: steps.due.outputs.go == 'yes'
+        run: |
           URL=$(grep -o "https://[a-z0-9]*\.supabase\.co" site/config.js || true); KEY=$(sed -n "s/.*key: '\([^']*\)'.*/\1/p" site/config.js)
           [ -z "$URL" ] || curl -fsS "$URL/rest/v1/rpc/poll" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"m":1,"kick":"2027-01-01T00:00:00Z"}' || echo "::warning::The poll database did not answer"
       # Cloudflare Pages publishes the site folder on every push. The old github.io address only forwards there.
-      - if: vars.PUBLISH == 'yes'
+      - if: steps.due.outputs.go == 'yes' && vars.PUBLISH == 'yes'
         uses: actions/upload-pages-artifact@v3
         with: {path: moved}
-      - if: vars.PUBLISH == 'yes'
+      - if: steps.due.outputs.go == 'yes' && vars.PUBLISH == 'yes'
         uses: actions/deploy-pages@v4

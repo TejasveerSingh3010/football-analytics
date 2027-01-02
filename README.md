@@ -7,7 +7,7 @@ A football match dashboard for fans: the week's fixtures in eleven leagues, a li
 - `pipeline/predict.py` makes the score predictions; `pipeline/backtest.py` tests them on past matches. Each prediction is saved in `data/predictions.csv` before kick-off.
 - `poll/setup.sql` sets up the voting database (Supabase); its address goes in `site/config.js`.
 - `site/` is the whole website: plain HTML, CSS and JavaScript. Line-ups and live scores load in the visitor's browser.
-- `.github/workflows/update.yml` runs both steps six times a day.
+- `.github/workflows/update.yml` runs both steps about every three hours.
 
 Look at it locally: `python -m http.server -d site 8600`, then open http://localhost:8600
 

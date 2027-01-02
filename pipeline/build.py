@@ -295,7 +295,7 @@ def log_predictions(ms, coming, now):
             chances = [float(p[k]) for k in ("home", "draw", "away")]
             ok = chances.index(max(chances)) == outcome(r)
             safe += outcome(r) == 1 or outcome(r) == (0 if chances[0] >= chances[2] else 2)
-            recent.append({"t": r["date_utc"], "h": r["home_id"], "a": r["away_id"], "s": [int(r["hg"]), int(r["ag"])], "g": [int(p["score_h"]), int(p["score_a"])], "ok": ok})
+            recent.append({"t": r["date_utc"], "h": r["home_id"], "a": r["away_id"], "s": [int(r["hg"]), int(r["ag"])], "said": chances.index(max(chances)), "ok": ok})
             n += 1; right += ok; exact += (int(p["score_h"]), int(p["score_a"])) == (r["hg"], r["ag"])
     out = {i: {"p": [float(p[k]) for k in ("home", "draw", "away")], "s": [int(p["score_h"]), int(p["score_a"])], "top": tops.get(i, [])} for i, p in log.items()}
     recent.sort(key=lambda x: x["t"], reverse=True)
