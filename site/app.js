@@ -134,7 +134,7 @@ const slider = (big) => `<section class="feat" aria-roledescription="carousel" a
 setInterval(() => {            /* move on every six seconds, unless someone is using it or it is out of sight */
   const el = track(); if (!el || document.hidden || Date.now() < slide.rest || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = el.parentElement, r = el.getBoundingClientRect(); if (r.bottom < 80 || box.matches(':hover') || box.contains(document.activeElement)) return;
-  goTo((at() + 1) % el.children.length);
+  const i = (at() + 1) % el.children.length; goTo(i, i > 0);      /* back to the first in one jump, not past all the others */
 }, 6000);
 main.addEventListener('scroll', e => { if (e.target.id === 'slides') dots(); }, true);
 main.addEventListener('touchstart', e => { if (e.target.closest('#slides')) slide.rest = Date.now() + 15e3; }, {passive: true});
